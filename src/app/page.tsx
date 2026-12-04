@@ -3,6 +3,7 @@ import { Contact } from "@/components/sections/Contact";
 import { Credentials } from "@/components/sections/Credentials";
 import { Experience } from "@/components/sections/Experience";
 import { Hero } from "@/components/sections/Hero";
+import { Research } from "@/components/sections/Research";
 import { Skills } from "@/components/sections/Skills";
 import { Work } from "@/components/sections/Work";
 import { Writing } from "@/components/sections/Writing";
@@ -16,17 +17,17 @@ export default function Home() {
     "@graph": [
       {
         "@type": "Person",
+        "@id": `${site.url}/#kevin`,
         name: site.name,
         url: site.url,
         email: `mailto:${site.email}`,
         image: `${site.url}${site.photo}`,
-        jobTitle: site.role,
         description: site.description,
         address: { "@type": "PostalAddress", addressLocality: "Coimbatore", addressCountry: "IN" },
         alumniOf: timeline
-          .filter((t) => t.kind === "education")
+          .filter((t) => t.kind === "education" && !t.current)
           .map((t) => ({ "@type": "EducationalOrganization", name: t.org })),
-        sameAs: site.socials.map((s) => s.href),
+        sameAs: site.socials.slice(0, 2).map((s) => s.href),
         knowsAbout: [
           "Multi-agent LLM systems",
           "Retrieval-augmented generation",
@@ -35,6 +36,7 @@ export default function Home() {
         ],
       },
       { "@type": "WebSite", name: site.name, url: site.url },
+      { "@type": "ProfilePage", url: site.url, mainEntity: { "@id": `${site.url}/#kevin` } },
     ],
   };
 
@@ -46,10 +48,11 @@ export default function Home() {
       />
       <Hero />
       <Work />
-      <About />
-      <Skills />
+      <Research />
       <Experience />
+      <Skills />
       <Credentials />
+      <About />
       <Writing />
       <Contact />
     </>

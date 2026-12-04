@@ -15,7 +15,8 @@ import { triggerAnomaly } from "@/components/fx/Easter";
 import { about } from "@/data/about";
 import { achievements, certifications, publication } from "@/data/credentials";
 import { timeline } from "@/data/experience";
-import { archive, projects, type Project } from "@/data/projects";
+import { projects, type Project } from "@/data/projects";
+import { archive } from "@/data/project-archive";
 import { nav, resumes, site } from "@/data/site";
 import { skillGroups } from "@/data/skills";
 import { copyText, EVENTS } from "@/lib/events";
@@ -40,7 +41,7 @@ const COMMANDS: { name: string; args?: string; about: string }[] = [
   { name: "skills", about: "Stack, grouped" },
   { name: "experience", about: "Internships and education" },
   { name: "certs", about: "Publication, certifications and programs" },
-  { name: "resume", args: "[role]", about: "List resumes, or open one (ai, backend, ...)" },
+  { name: "resume", args: "[resume|cv]", about: "List or open the résumé and CV" },
   { name: "contact", about: "Email, copied to your clipboard" },
   { name: "goto", args: "<section>", about: "Scroll to a section of the home page" },
   { name: "theme", args: "<light|dark|system>", about: "Switch the colour theme" },
@@ -337,7 +338,7 @@ export function Terminal({ initialOpen = false }: { initialOpen?: boolean }) {
               stack={false}
               rows={[
                 ["name", site.name],
-                ["role", site.roles.join(", ")],
+                ["role", site.role],
                 ["focus", site.tagline],
                 ["based", `${site.location} (${site.timeZone})`],
                 ["status", site.availability.label],
@@ -465,7 +466,7 @@ export function Terminal({ initialOpen = false }: { initialOpen?: boolean }) {
             </div>,
             <div>
               <Accent>programs </Accent>
-              {achievements.map((a) => `${a.title}${a.year ? ` ${a.year}` : ""}`).join(", ")}
+              {achievements.map((a) => `${a.title}${a.detail ? ` ${a.detail}` : ""}`).join(", ")}
             </div>,
           );
           break;
@@ -476,7 +477,7 @@ export function Terminal({ initialOpen = false }: { initialOpen?: boolean }) {
             pick && resumes.find((r) => r.id === pick || r.label.toLowerCase().includes(pick));
           if (match) {
             window.open(asset(match.file), "_blank", "noopener");
-            print(<Muted>Opened {match.label} resume in a new tab.</Muted>);
+            print(<Muted>Opened {match.label} in a new tab.</Muted>);
           } else {
             print(
               <Rows
@@ -493,7 +494,7 @@ export function Terminal({ initialOpen = false }: { initialOpen?: boolean }) {
                   </a>,
                 ])}
               />,
-              <Muted>Run resume &lt;id&gt;, for example resume backend.</Muted>,
+              <Muted>Run resume &lt;id&gt;, for example resume cv.</Muted>,
             );
           }
           break;

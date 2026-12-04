@@ -1,9 +1,10 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useId, useMemo, useRef, useState } from "react";
 import { timeline } from "@/data/experience";
+import { archive } from "@/data/project-archive";
 import { projects } from "@/data/projects";
 import { skillGroups } from "@/data/skills";
 import { cn } from "@/lib/utils";
@@ -15,11 +16,8 @@ function usage(skill: string) {
   const s = norm(skill);
   return {
     projects: projects.filter((p) => p.tech.some((t) => norm(t) === s)),
-    roles: timeline.filter(
-      (t) =>
-        t.kind === "work" &&
-        (t.tech?.some((x) => norm(x) === s) || t.points.some((pt) => norm(pt).includes(s))),
-    ),
+    archive: archive.filter((p) => p.tech.some((t) => norm(t) === s)),
+    roles: timeline.filter((t) => t.kind === "work" && t.tech?.some((x) => norm(x) === s)),
   };
 }
 
@@ -62,7 +60,7 @@ export function Skills() {
       <div className="container-grid">
         <SectionHeader
           id="skills"
-          title="Skills, with receipts"
+          title="Engineering skills"
           intro={<p>Choose a skill to see the projects and roles where I actually used it.</p>}
         />
 
@@ -123,44 +121,34 @@ export function Skills() {
             className="col-span-4 grid gap-4 md:col-span-8 md:grid-cols-2"
           >
             <div className="border-line bg-surface rounded-[var(--radius-card)] border p-6 md:col-span-2 md:p-8">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={group.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.25 }}
-                >
-                  <p className="text-step-1 max-w-[48ch]">{group.blurb}</p>
-                  <ul className="mt-6 flex flex-wrap gap-2" aria-label={`${group.label} skills`}>
-                    {group.skills.map((s) => {
-                      const on = s === selected;
-                      return (
-                        <li key={s}>
-                          <button
-                            type="button"
-                            aria-pressed={on}
-                            onClick={() => setSkill(s)}
-                            className={cn(
-                              "rounded-full border px-4 py-2 transition-[background-color,border-color,color,transform] duration-300 hover:-translate-y-0.5",
-                              on
-                                ? "border-accent bg-accent text-accent-ink"
-                                : "border-line hover:border-ink",
-                            )}
-                          >
-                            {s}
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </motion.div>
-              </AnimatePresence>
+              <p className="text-step-1 max-w-[48ch]">{group.blurb}</p>
+              <ul className="mt-6 flex flex-wrap gap-2" aria-label={`${group.label} skills`}>
+                {group.skills.map((s) => {
+                  const on = s === selected;
+                  return (
+                    <li key={s}>
+                      <button
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => setSkill(s)}
+                        className={cn(
+                          "rounded-full border px-4 py-2 transition-[background-color,border-color,color,transform] duration-300 hover:-translate-y-0.5",
+                          on
+                            ? "border-accent bg-accent text-accent-ink"
+                            : "border-line hover:border-ink",
+                        )}
+                      >
+                        {s}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
 
             <div aria-live="polite" className="contents">
               <EvidenceCard title={`${selected} in projects`}>
-                {used.projects.length ? (
+                {used.projects.length || used.archive.length ? (
                   <ul className="space-y-2">
                     {used.projects.map((p) => (
                       <li key={p.slug}>
@@ -169,12 +157,16 @@ export function Skills() {
                         </Link>
                       </li>
                     ))}
+                    {used.archive.map((project) => (
+                      <li key={project.id}>
+                        <a href={project.href} className="link-underline">
+                          {project.title}
+                        </a>
+                      </li>
+                    ))}
                   </ul>
                 ) : (
-                  <p className="text-muted">
-                    Not in a featured project yet. See the full CV for coursework and
-                    certifications.
-                  </p>
+                  <p className="text-muted">Documented through experience or credentials.</p>
                 )}
               </EvidenceCard>
               <EvidenceCard title={`${selected} at work`}>
@@ -187,7 +179,7 @@ export function Skills() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-muted">Used in personal and academic projects so far.</p>
+                  <p className="text-muted">See linked project evidence.</p>
                 )}
               </EvidenceCard>
             </div>

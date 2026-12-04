@@ -15,8 +15,8 @@ type Fields = { name: string; email: string; message: string };
 
 // Shown as chips above the form; the choice goes into the email subject.
 const TOPICS = [
-  "Internship",
   "Full-time role",
+  "Internship",
   "Project or collaboration",
   "Just saying hi",
 ] as const;
@@ -37,7 +37,7 @@ export function Contact() {
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "mailto" | "error">("idle");
   const [copied, setCopied] = useState(false);
-  const [topic, setTopic] = useState<(typeof TOPICS)[number]>("Internship");
+  const [topic, setTopic] = useState<(typeof TOPICS)[number]>(TOPICS[0]);
 
   const update =
     (k: keyof Fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -62,8 +62,8 @@ export function Contact() {
     if (!FORM_ENDPOINT) {
       const subject = encodeURIComponent(`${topic}: message from ${fields.name}`);
       const body = encodeURIComponent(`${fields.message}\n\n${fields.name}\n${fields.email}`);
-      window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
       setStatus("mailto");
+      window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
       return;
     }
 
@@ -164,10 +164,14 @@ export function Contact() {
           </ul>
         </div>
 
+        <noscript>
+          <style>{".contact-form{display:none}"}</style>
+        </noscript>
         <form
+          method="post"
           noValidate
           onSubmit={onSubmit}
-          className="col-span-4 flex flex-col gap-5 self-end md:col-span-6"
+          className="contact-form col-span-4 flex flex-col gap-5 self-end md:col-span-6"
           aria-describedby="form-note"
         >
           <fieldset>
@@ -248,7 +252,11 @@ export function Contact() {
             <Magnetic>
               <Button type="submit" size="lg" disabled={status === "sending"} data-cursor>
                 <Send aria-hidden />
-                {status === "sending" ? "Sending" : "Send message"}
+                {status === "sending"
+                  ? "Sending"
+                  : FORM_ENDPOINT
+                    ? "Send message"
+                    : "Open email app"}
               </Button>
             </Magnetic>
           </div>

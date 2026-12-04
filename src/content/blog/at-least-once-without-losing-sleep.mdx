@@ -18,7 +18,7 @@ clickhouse.insert(&batch).await?;   // if this fails, we return early
 consumer.commit(&batch.last_offset()).await?;  // only now is it "done"
 ```
 
-If the process crashes between the insert and the commit, the batch is replayed on restart. That's what at-least-once means: duplicates are possible, loss is not. Duplicates are a much easier problem, because ClickHouse rollups and idempotent keys can absorb them.
+If the process crashes between the insert and the commit, the batch is replayed on restart. The consumer can process a message more than once. Raw duplicates can persist until ClickHouse merges parts, so verification queries deduplicate with FINAL or GROUP BY.
 
 ## Don't hammer a struggling database
 
@@ -30,10 +30,10 @@ The consumer loop is wrapped in a circuit breaker:
 - It retries with **exponential backoff, capped at 60 seconds**.
 - One successful write closes it again.
 
-While the breaker is open, messages wait safely in Kafka. The visible symptom is consumer lag, which is bounded, measurable and alertable. That's the whole trick: turn "we lost data" into "we were late", and make late show up on a dashboard.
+While the breaker is open, uncommitted messages stay in Kafka subject to topic retention. Consumer lag grows during the outage and can trigger an alert. That's the whole trick: turn "we lost data" into "we were late", and make late show up on a dashboard.
 
 ## Proving it
 
-Claims like this are cheap, so the project ships with 53 unit tests (41 in Go, 12 in Rust), 25 integration tests and a k6 load-test script for the full 14-container stack. The integration tests are the important ones, because delivery guarantees only mean something when the whole stack is running.
+The [recorded Compose trials](https://github.com/KevinKattakayam/datadog/blob/8954c720da7a/bench/results/README.md) check ClickHouse rows after a processor kill and a separate replay between the write and the Kafka commit. The kill trial recovered all 20,000 unique rows. The deterministic replay trial left 200 physical rows for 100 unique metrics before query-time deduplication.
 
 If you're building something similar, the one-line takeaway: decide where your data is allowed to wait, and make sure that's the only place it can go when things break.

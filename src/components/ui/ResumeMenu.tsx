@@ -8,8 +8,7 @@ import { asset, cn } from "@/lib/utils";
 import { buttonVariants } from "./button";
 
 /**
- * "Resume" button that opens a short list of role-specific PDFs, so a
- * backend recruiter gets the backend resume.
+ * Opens the résumé and full CV downloads.
  */
 export function ResumeMenu({
   variant = "outline",
@@ -72,7 +71,7 @@ export function ResumeMenu({
               align === "right" ? "right-0 origin-top-right" : "left-0 origin-top-left",
             )}
           >
-            <p className="text-step--1 text-muted px-3 pt-2 pb-1">Pick the version for your role</p>
+            <p className="text-step--1 text-muted px-3 pt-2 pb-1">Résumé and CV</p>
             <ul>
               {resumes.map((r) => (
                 <li key={r.id}>

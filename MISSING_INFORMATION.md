@@ -1,0 +1,8 @@
+# Missing information
+
+- Individual certificate files, holder-specific verification URLs, issue dates and expiry dates. The listed achievements and credentials come from the candidate’s CV and resume sources. Public copies should have personal identifiers redacted before being added to the optional certificate viewer. The specific Microsoft Applied Skills and Google Cloud badge titles are still needed.
+- RouteWise public source and live launch access are not available in the public showcase. The portfolio links to the public documentation and attributes the reported tests to that source. The private implementation and newer phase receipts were outside this review.
+- The Research Paper Navigator public landing URL in the repository timed out from this session. The repository link and recorded checks remain available. Real accounts, production workspace access and long-running remote workflows were not tested for Research Paper Navigator or DevSync.
+- FlashGraph GPU speed comparisons under a named device, workload, and baseline, and V-JEPA outcome data. Code and tooling are covered without a numeric performance headline for either.
+- The CV lists a Karunya admission-guide RAG project without a public implementation link. Additional contest or hackathon results, exact placements, and public supporting URLs were unavailable for this update. Existing training, internships, leadership and study records remain in the portfolio.
+- LinkedIn automated fetch returned HTTP 999. The existing profile address is retained and matches the LinkedIn handle attached to the indexed conference post.

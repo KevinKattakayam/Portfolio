@@ -7,12 +7,11 @@ import { cn } from "@/lib/utils";
  * and buttons share one look.
  */
 export const buttonVariants = cva(
-  "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-[background-color,color,box-shadow,transform] duration-300 ease-[cubic-bezier(.2,.7,.2,1)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-[1.05em] [&_svg]:shrink-0",
+  "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-[background-color,color,box-shadow,transform] duration-300 ease-[cubic-bezier(.2,.7,.2,1)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-[1.05em] [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary:
-          "bg-accent text-accent-ink shadow-[0_10px_30px_-12px_var(--accent)] hover:shadow-[0_14px_36px_-10px_var(--accent)]",
+        primary: "bg-accent text-accent-ink hover:bg-ink hover:text-bg",
         ink: "bg-ink text-bg hover:bg-accent hover:text-accent-ink",
         outline: "border border-line bg-transparent text-ink hover:border-ink",
         ghost: "text-ink hover:bg-surface-2",

@@ -10,7 +10,7 @@ So the rule moved from the prompt into the schema.
 
 ## Validate the output like any other untrusted input
 
-Every agent returns a Pydantic model, and the report model has field validators that check clinical terms against the vocabulary that came back from the registries. A simplified version of the idea:
+The report uses Pydantic schemas and patient-facing vocabulary checks. This example illustrates how an allow-list validator could use terms supplied by a reference source:
 
 ```python
 class SafetyReport(BaseModel):
@@ -28,11 +28,11 @@ class SafetyReport(BaseModel):
         return warnings
 ```
 
-A response that fails validation never reaches the user. The model can be asked again with the error as feedback, or the app can show the structured registry data without the prose. Either way, the user gets less polish, never fabricated medicine.
+A response that fails validation can be retried or replaced with structured reference results. Passing the vocabulary check only establishes that the checked terms were allowed. Claims still need evidence.
 
 ## Context makes warnings useful
 
-Grounding stops invention. It doesn't make answers relevant. The second change was injecting patient context (age, weight and renal function) into the safety agent's prompt, so dosage warnings fire when they apply to _this_ person, sorted by severity.
+The safety stage can bring patient context into the lookup. A generated warning is advisory and requires clinical review before anyone relies on it.
 
 ## What I took from it
 

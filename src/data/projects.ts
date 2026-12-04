@@ -1,13 +1,20 @@
-/*
- * Facts (tech, numbers, links, dates) come from the resumes. The "problem" and
- * "process" prose is written from them; read each case study once and adjust
- * the wording so it matches how you actually experienced the project.
- */
 export type Category = "AI systems" | "Backend & infra" | "Full stack" | "Research";
 
 /** Which generated cover to draw. Swap for a real screenshot with `cover`. */
 export type ArtVariant =
   "pipeline" | "agents" | "grid" | "scan" | "wave" | "layers" | "kernel" | "gauge" | "stages";
+
+export const projectStatuses = [
+  "Project",
+  "Prototype",
+  "Research",
+  "Showcase",
+  "Public demo",
+  "Experiment",
+  "Exercise",
+  "Variant",
+] as const;
+export type ProjectStatus = (typeof projectStatuses)[number];
 
 export type Project = {
   slug: string;
@@ -18,6 +25,14 @@ export type Project = {
   /** Optional. Leave out if unsure; the card simply omits it. */
   year?: string;
   role: string;
+  status?: ProjectStatus;
+  githubLabel?: string;
+  coverAlt?: string;
+  coverCaption?: string;
+  coverFit?: "contain";
+  demoLabel?: string;
+  evidence?: { label: string; href: string }[];
+  limitations?: string;
   tech: string[];
   github?: string;
   live?: string;
@@ -46,12 +61,23 @@ export type Project = {
 
 export const categories: Category[] = ["AI systems", "Backend & infra", "Full stack", "Research"];
 
+import { additionalProjects } from "./additional-projects";
+
 const allProjects: Project[] = [
+  ...additionalProjects,
   {
     slug: "observability-pipeline",
+    status: "Project",
+    evidence: [
+      {
+        label: "Benchmark reports and raw output",
+        href: "https://github.com/KevinKattakayam/datadog/blob/8954c720da7a/bench/results/README.md",
+      },
+    ],
+    limitations:
+      "Measured on one 8-core laptop with Docker Compose. Replay can temporarily write duplicate physical rows until merge. Query-time deduplication uses FINAL or GROUP BY. The Helm and EKS configurations are deployment blueprints.",
     title: "Distributed observability pipeline",
-    summary:
-      "A Datadog-style metrics pipeline in Go and Rust that keeps every data point when storage fails.",
+    summary: "A Kafka-to-ClickHouse metrics pipeline in Go and Rust with recorded crash recovery.",
     category: "Backend & infra",
     year: "2026",
     role: "Personal project",
@@ -71,9 +97,9 @@ const allProjects: Project[] = [
     art: "pipeline",
     size: "large",
     metrics: [
-      { value: "53", label: "unit tests across Go and Rust" },
-      { value: "25", label: "integration tests" },
-      { value: "14", label: "containers load-tested with k6" },
+      { value: "20,000 / 20,000", label: "unique rows recovered in one processor crash trial" },
+      { value: "7.6 ms", label: "p99 batch-ingest latency, 6,000/s offered rate" },
+      { value: "3.2–3.5k/s", label: "estimated sustainable rows per second on one laptop" },
     ],
     architecture: {
       nodes: [
@@ -89,7 +115,7 @@ const allProjects: Project[] = [
         },
         {
           title: "Storage",
-          detail: "ClickHouse (1-year TTL, hourly rollups) and Prometheus (15 days)",
+          detail: "ClickHouse (90-day raw TTL, hourly and daily rollups)",
         },
         {
           title: "Observe",
@@ -112,7 +138,7 @@ const allProjects: Project[] = [
         },
         {
           title: "Store",
-          body: "Two tiers: Prometheus keeps 15 days hot, ClickHouse MergeTree keeps a year with monthly partitions, a TTL and hourly rollups.",
+          body: "ClickHouse retains raw rows for 90 days and keeps hourly and daily rollups for 400 days.",
         },
         {
           title: "Operate",
@@ -120,19 +146,28 @@ const allProjects: Project[] = [
         },
       ],
       solution: [
-        "Kafka offsets are committed only after a successful ClickHouse write, which gives at-least-once delivery with no silent data loss.",
-        "A circuit breaker opens after 5 consecutive failures and backs off exponentially to 60 seconds, so a degraded database shows up as bounded consumer lag instead of a stalled pipeline.",
+        "Kafka offsets are committed only after a successful ClickHouse write, giving at-least-once processing with a replay deduplication strategy.",
+        "A circuit breaker opens after 5 consecutive failures and backs off exponentially to 60 seconds, so database failure backs off the consumer while Kafka retains uncommitted work.",
         "A 12-component Helm chart with HPAs and PDBs, plus a Terraform blueprint for AWS EKS, describe how the stack would run in production.",
       ],
       result:
-        "The full 14-container stack runs locally and is covered by 53 unit tests (41 Go, 12 Rust), 25 integration tests and a k6 load-test script.",
+        "The processor crash trial recovered all 20,000 unique rows. A separate 60-second load test at 6,000 metrics/s measured 7.6 ms median p99 HTTP ingest over three runs. Every acknowledged row eventually reached ClickHouse, with a 42–54 second drain.",
     },
   },
   {
     slug: "pharmatrace",
+    status: "Prototype",
+    evidence: [
+      {
+        label: "Audit and verification report",
+        href: "https://github.com/KevinKattakayam/pharma_trace/blob/b554d7625a88/docs/FINAL_REPORT.md",
+      },
+    ],
+    limitations:
+      "A registry match provides reference information. Authenticity and clinical safety require independent checks. Offline OCR can read a label, while registry lookups need a connection.",
     title: "PharmaTrace",
     summary:
-      "Six LLM agents check a medicine against three drug registries and refuse to invent medical terms.",
+      "A medicine-information prototype with six LangGraph stages, offline label OCR and a tamper-evident audit trail.",
     category: "AI systems",
     year: "2026",
     role: "Personal project",
@@ -153,15 +188,15 @@ const allProjects: Project[] = [
     art: "agents",
     size: "tall",
     metrics: [
-      { value: "6", label: "LangGraph agents" },
-      { value: "3", label: "drug registries" },
-      { value: "4", label: "voice languages" },
+      { value: "6", label: "LangGraph stages" },
+      { value: "188 + 19", label: "backend and frontend tests reported in project audit" },
+      { value: "40", label: "audit records verified across eight PostgreSQL connections" },
     ],
     architecture: {
       nodes: [
         {
           title: "React 19 PWA",
-          detail: "Tesseract OCR, Whisper voice in 4 languages, IndexedDB outbox",
+          detail: "Tesseract OCR, voice capture, IndexedDB outbox",
         },
         { title: "FastAPI", detail: "Strict Pydantic schemas and the jargon firewall" },
         {
@@ -178,7 +213,7 @@ const allProjects: Project[] = [
     },
     caseStudy: {
       problem:
-        "Checking whether a medicine is genuine, recalled or unsafe for a particular patient means cross-referencing several registries that disagree in format. An LLM can summarise that well, but it also likes to make up confident clinical terms, which is the one thing a health tool cannot do.",
+        "Medicine labels and data sources use different names and identifiers. The prototype gathers available records, shows where warnings came from and keeps a trace of the lookup.",
       process: [
         {
           title: "Split the job into agents",
@@ -190,7 +225,7 @@ const allProjects: Project[] = [
         },
         {
           title: "Constrain the model",
-          body: "Strict Pydantic schemas plus a field-validator 'jargon firewall' structurally block hallucinated medical terminology. Patient age, weight and renal function are injected into prompts to trigger dosage warnings.",
+          body: "Pydantic validates response structure and a field filter checks patient-facing wording. Model output remains advisory.",
         },
         {
           title: "Work offline",
@@ -198,61 +233,93 @@ const allProjects: Project[] = [
         },
       ],
       solution: [
-        "Whisper-based voice input in Malayalam, Hindi, Tamil and English.",
+        "Whisper-based voice input and multilingual interface features.",
         "Every verification is written to a SHA-256 hash-chained audit log, so tampering with history is detectable.",
         "Deployment configs for Railway (API) and Vercel (PWA).",
       ],
       result:
-        "A verification flow that answers in the user's language, keeps working without a network, and returns warnings that are traceable to a registry rather than to the model's imagination.",
+        "The repository audit reports 188 backend and 19 frontend tests. A PostgreSQL concurrency test produced one valid 40-record audit chain across eight connections.",
     },
   },
   {
     slug: "collegefind",
     title: "CollegeFind",
     summary:
-      "A live college discovery platform with comparison, filters and an admission predictor.",
+      "An Indian college discovery tool that distinguishes sample figures from sourced admission records.",
     category: "Full stack",
+    status: "Public demo",
     year: "2026",
     role: "Personal project",
-    tech: ["Next.js", "TypeScript", "Tailwind CSS", "NextAuth", "Prisma", "PostgreSQL", "Neon"],
+    tech: [
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "NextAuth",
+      "Prisma",
+      "PostgreSQL",
+      "Playwright",
+      "Zod",
+    ],
     github: "https://github.com/KevinKattakayam/collegefind",
     live: "https://college-discovery-zeta.vercel.app",
     art: "grid",
-    size: "wide",
+    size: "small",
     metrics: [
-      { value: "200+", label: "colleges covered" },
-      { value: "11+", label: "comparison metrics" },
-      { value: "Live", label: "on Vercel" },
+      { value: "2–3", label: "colleges per comparison" },
+      { value: "JoSAA", label: "cutoff import with dry run and source metadata" },
     ],
+    architecture: {
+      nodes: [
+        { title: "Browser", detail: "Search, compare, save and inspect sources" },
+        { title: "Next.js on Vercel", detail: "App Router and API routes in one deployment" },
+        {
+          title: "PostgreSQL",
+          detail: "Prisma models for institutions, source records and cutoffs",
+        },
+      ],
+      edges: ["Read and compare", "Validated queries"],
+    },
+    evidence: [
+      {
+        label: "Source and review policy",
+        href: "https://github.com/KevinKattakayam/collegefind/blob/2d3c6d5d6296/docs/DATA_SOURCES.md",
+      },
+    ],
+    limitations:
+      "The catalogue labels sample fees and placement figures as demo data. Historical cutoffs apply to their recorded year, round and seat criteria.",
     caseStudy: {
       problem:
-        "Choosing a college in India means juggling rankings, fees, cut-offs and placement data across a dozen tabs. Students need to filter, compare side by side and share what they found.",
+        "A college comparison is hard to trust when the source of a fee, placement or cutoff figure is unclear.",
       process: [
         {
-          title: "Search that keeps up",
-          body: "Debounced search, multi-facet filters and URL-synced state so every result page can be shared or bookmarked.",
+          title: "Model the evidence",
+          body: "Keep source records and cutoffs separate from the college summary. An unknown value stays empty.",
         },
         {
-          title: "Compare and predict",
-          body: "Side-by-side comparison across 11+ metrics, and an admission predictor that maps an exam rank to likely colleges.",
+          title: "Validate imports",
+          body: "The JoSAA importer previews parsing and match failures in dry-run mode before writing. Reviewed records carry the year, round, quota, category, PwD flag and gender pool.",
         },
         {
-          title: "Community",
-          body: "Saved comparisons and a Q&A thread with optimistic UI, behind NextAuth sign-in.",
+          title: "Test the decisions",
+          body: "Vitest and Playwright cover data rules and user flows. PostgreSQL integration tests exercise the application against its real data model.",
         },
       ],
       solution: [
-        "Next.js 16 frontend on Vercel proxying to a Render backend over serverless Neon Postgres via Prisma.",
-        "Skeleton loaders on every async view so the interface never jumps.",
+        "Next.js pages and APIs on Vercel, with Prisma over PostgreSQL.",
+        "Side-by-side comparison, source links, and authenticated saves.",
       ],
-      result: "Shipped and live, covering 200+ colleges.",
+      result:
+        "Search and comparisons are available in the public demo. The source-tracked ingestion path supports reviewed historical admission data.",
     },
   },
   {
     slug: "patentdoc-copilot",
+    status: "Prototype",
+    limitations:
+      "Drafts, diagrams and prior-art suggestions require specialist review before any filing.",
     title: "PatentDoc Co-Pilot",
     summary:
-      "Five CrewAI agents draft, check and package an IPO-compliant patent filing in one click.",
+      "A CrewAI and Streamlit prototype for patent drafting, review, diagrams and document export.",
     category: "AI systems",
     year: "2025",
     role: "Generative AI intern, KIDS (Karunya)",
@@ -284,14 +351,23 @@ const allProjects: Project[] = [
       ],
       solution: ["A containerised Streamlit app wrapping a 5-agent CrewAI pipeline."],
       result:
-        "All 9 IPO-compliant sections and the filing forms produced from a single invention description.",
+        "The app generates nine draft sections, diagrams and exportable documents from one invention description.",
     },
   },
   {
     slug: "schamroth-detection",
+    status: "Research",
+    evidence: [
+      {
+        label: "Saved prototype evaluation",
+        href: "https://github.com/KevinKattakayam/schamroth/blob/c66b4f7cf7f0/evaluation_report.txt",
+      },
+    ],
+    limitations:
+      "One saved repository run correctly classified 31 of 65 images and missed 34 of 35 positive examples. This is a research prototype. The saved repository run and the paper have separate reporting scopes.",
     title: "Schamroth window detection",
     summary:
-      "Computer vision that screens for finger clubbing, a sign of lung and heart disease. Published in IEEE.",
+      "A MediaPipe and OpenCV research prototype for detecting the finger gap in a Schamroth window image.",
     category: "Research",
     year: "2026",
     role: "Research project, published in IEEE",
@@ -302,7 +378,7 @@ const allProjects: Project[] = [
     size: "wide",
     metrics: [
       { value: "IEEE", label: "published 2026" },
-      { value: "5", label: "clinical risk levels" },
+      { value: "31 / 65", label: "correct classifications in the saved prototype run" },
       { value: "65", label: "image test set" },
     ],
     caseStudy: {
@@ -323,7 +399,7 @@ const allProjects: Project[] = [
         },
       ],
       solution: [
-        "The score maps to 5 clinical risk levels with quality-weighted confidence, wrapped in a Streamlit app.",
+        "A Streamlit app presents the image heuristic together with image-quality feedback.",
       ],
       result:
         "Published as 'Early Lung Cancer and Heart Disease Prediction from Clubbed Fingers Using Machine Vision' (IEEE, 2026).",
@@ -332,8 +408,10 @@ const allProjects: Project[] = [
   {
     slug: "devsync",
     title: "DevSync",
-    summary: "A real-time developer workspace with live co-editing, Kanban and role-based access.",
+    summary:
+      "A developer workspace with collaborative editing, durable edit history and workspace permissions.",
     category: "Full stack",
+    status: "Project",
     year: "2026",
     role: "Personal project",
     tech: [
@@ -345,38 +423,71 @@ const allProjects: Project[] = [
       "PostgreSQL",
       "Prisma",
       "Socket.io",
+      "Yjs",
       "Zod",
       "Jest",
     ],
     github: "https://github.com/KevinKattakayam/devsync",
+    live: "https://devsync-ruby.vercel.app",
+    demoLabel: "Public landing page",
+    cover: "/images/projects/devsync.webp",
+    coverAlt: "DevSync homepage from the project's browser fixture",
+    coverCaption: "DevSync browser capture from the project repository.",
     art: "grid",
-    size: "wide",
+    size: "small",
     metrics: [
-      { value: "Live", label: "co-editing over Socket.io" },
-      { value: "RBAC", label: "role-based access" },
-      { value: "Jest", label: "integration suites" },
+      { value: "372", label: "backend tests in recorded local verification" },
+      { value: "145", label: "frontend component tests in the same checkpoint" },
     ],
+    architecture: {
+      nodes: [
+        { title: "Next.js editor", detail: "Yjs replica and local IndexedDB persistence" },
+        {
+          title: "Express and realtime services",
+          detail: "Workspace checks on API and editor connections",
+        },
+        { title: "PostgreSQL", detail: "Workspace policies and durable server-side journal" },
+      ],
+      edges: ["Edit and reconcile", "Persist and enforce access"],
+    },
+    evidence: [
+      {
+        label: "Recorded verification",
+        href: "https://github.com/KevinKattakayam/devsync/blob/bea834835e02/docs/FINAL_REPORT.md",
+      },
+    ],
+    limitations:
+      "Recovery walkthroughs used fixture identities and controlled faults. Real sign-in and production-scale durability have a separate validation scope.",
     caseStudy: {
       problem:
-        "Small teams bounce between a doc editor, a task board and chat. DevSync puts shared documents and tasks in one place with real permissions.",
+        "Collaborative edits can arrive together, continue offline or encounter a change in membership. The editor needs to communicate which changes were saved and which still need reconciliation.",
       process: [
-        { title: "Model the data", body: "A PostgreSQL schema and data-access layer in Prisma." },
         {
-          title: "Make it live",
-          body: "Socket.io rooms for real-time document co-editing and Kanban updates.",
+          title: "Merge edits",
+          body: "Yjs handles concurrent document updates. The browser persists snapshots with a dirty flag so a reload can distinguish pending local edits from acknowledged state.",
         },
         {
-          title: "Harden the API",
-          body: "JWT auth, RBAC, Zod validation and centralised error handling, with Jest/Supertest integration suites across auth, roles and task workflows.",
+          title: "Enforce permissions",
+          body: "Workspace membership determines access across REST and realtime transports. Recovery checks re-evaluate permissions when a client reconnects.",
+        },
+        {
+          title: "Exercise failure scenarios",
+          body: "The local browser fixtures cover concurrency, offline reload, quota failure, access revocation and recovery after controlled interruption.",
         },
       ],
-      solution: ["An Express REST API in TypeScript behind a Next.js client."],
+      solution: [
+        "A Next.js and TypeScript client over an Express API, with Kanban and shared documents.",
+        "PostgreSQL persistence and reusable workspace permission rules.",
+      ],
       result:
-        "A collaborative workspace whose permission rules are covered by tests, not just by UI.",
+        "The repository records 372 backend and 145 frontend component tests at the documented offline-drafts checkpoint, including PostgreSQL integration coverage.",
     },
   },
   {
     slug: "vjepa-video",
+    status: "Research",
+    limitations:
+      "The public repository contains evaluation preparation and probing tools. Classification results were unavailable for this portfolio review.",
     title: "V-JEPA video representations",
     summary:
       "Adapting Meta's self-supervised V-JEPA features to video classification on a small GPU.",
@@ -402,20 +513,22 @@ const allProjects: Project[] = [
         },
         {
           title: "Experiment under limits",
-          body: "Compared temporal sampling strategies, probe configurations and batch sizes within constrained GPU memory.",
+          body: "Prepared temporal sampling and probe configuration for experiments with limited GPU memory.",
         },
       ],
       solution: [
         "A PyTorch setup for training attentive probes on V-JEPA features within a constrained GPU memory budget.",
       ],
       result:
-        "A practical comparison of what matters when adapting video foundation models on a budget.",
+        "Published scripts and configurations for setting up UCF101 evaluation with attentive probes.",
     },
   },
   {
     slug: "nexusbank",
+    status: "Prototype",
     title: "NexusBank",
-    summary: "A banking API with hashed PINs, validated transfers and rule-based fraud scoring.",
+    summary:
+      "An Express and MongoDB banking simulation with session-backed accounts and transfer checks.",
     category: "Backend & infra",
     year: "2025",
     role: "Personal project",
@@ -446,15 +559,24 @@ const allProjects: Project[] = [
         },
       ],
       solution: ["An Express 5 API with a dark-mode dashboard showing live balance updates."],
-      result: "Every transfer is validated and scored before it lands.",
+      result: "A banking simulation for exploring account, transfer and transaction-history logic.",
     },
   },
 
   {
     slug: "razor-agent-payment-risk",
+    status: "Prototype",
+    evidence: [
+      {
+        label: "Synthetic evaluation methodology",
+        href: "https://github.com/KevinKattakayam/razor/blob/c6f685992b46/README.md",
+      },
+    ],
+    limitations:
+      "Evaluation used simulated transactions. Production acceptance and live payment traffic remain separate.",
     title: "Razor: risk layer for AI-agent payments",
     summary:
-      "Catches what fraud tools miss: an AI agent with a valid payment mandate that was hijacked into buying the wrong thing.",
+      "A transaction-screening prototype for delegated AI payments, evaluated with synthetic scenarios.",
     category: "AI systems",
     role: "Personal project",
     tech: [
@@ -524,11 +646,20 @@ const allProjects: Project[] = [
         "A simulator with six attack classes, from A1 consent replay to A6 injected intent, and a browser console that shows each case layer by layer.",
       ],
       result:
-        "On a frozen, mandate-disjoint held-out split, Layer 2 reaches ROC-AUC 0.867 and PR-AUC 0.611, and catches 100% of spoofed-identity, over-ceiling and slow-drain attacks. It deliberately scores injected intent (A6) at 0%, because those sessions look normal; Layer 3 handles that class at 100% precision and 65% recall. All figures are on synthetic data, not production fraud rates.",
+        "On a frozen, mandate-disjoint held-out split, Layer 2 reaches ROC-AUC 0.867 and PR-AUC 0.611, and catches 100% of spoofed-identity, over-ceiling and slow-drain attacks. It deliberately scores injected intent (A6) at 0%, because those sessions look normal; Layer 3 handles that class at 100% precision and 65% recall. All figures are from a synthetic test set with disjoint mandates.",
     },
   },
   {
     slug: "flashgraph",
+    status: "Prototype",
+    evidence: [
+      {
+        label: "CPU reference and CUDA validation suite",
+        href: "https://github.com/KevinKattakayam/flashgraph/tree/a03b837a7003/tests",
+      },
+    ],
+    limitations:
+      "The repository provides comparison and profiling tools. A reproducible GPU speedup against a named baseline remains unreported in the portfolio.",
     title: "FlashGraph",
     summary:
       "A C++/CUDA inference engine that fuses a transformer block's RMSNorm, MatMul and GELU into one INT8 GPU kernel.",
@@ -597,9 +728,12 @@ const allProjects: Project[] = [
   },
   {
     slug: "fact-verifier",
+    status: "Prototype",
+    limitations:
+      "Evidence quality depends on the available source adapters. The score is a heuristic and general factual accuracy has yet to be measured.",
     title: "Fact-Verifier",
     summary:
-      "A multi-agent pipeline that breaks a claim apart, checks it against five outside sources and returns a 0 to 100 truth score with citations.",
+      "A multi-agent pipeline that breaks a claim apart, checks it against five outside sources and returns a heuristic score with citations.",
     category: "AI systems",
     role: "Personal project",
     tech: [
@@ -665,14 +799,15 @@ const allProjects: Project[] = [
         "A FastAPI service with a dark, responsive web interface, running on CPU with an optional lightweight LLM.",
       ],
       result:
-        "A service that returns a verdict, a truth score, a confidence value, evidence, reasoning steps and sources for any natural-language claim.",
+        "A service that returns a verdict, a truth score, a confidence value, evidence, reasoning steps and sources for a submitted claim when evidence is available.",
     },
   },
   {
     slug: "battery-guard",
+    status: "Prototype",
     title: "Battery Guard",
     summary:
-      "A cross-platform battery daemon that caps charging, predicts time to target and alerts you on Slack, Telegram, WhatsApp and more.",
+      "A Python battery monitor with threshold alerts, a dashboard and charge-limit controls for supported Linux hardware.",
     category: "Backend & infra",
     role: "Personal project",
     tech: ["Python", "psutil", "CustomTkinter", "pystray", "Webhooks", "Telegram", "ntfy"],
@@ -729,139 +864,29 @@ const allProjects: Project[] = [
         "A JSON-lines audit log and one-click CSV reports for asset tracking.",
       ],
       result:
-        "A background service with a dashboard, tray icon and audit trail that limits battery wear on both Linux and Windows workstations.",
+        "A background service with a dashboard, tray icon and logs. Charge-limit enforcement depends on hardware support.",
     },
   },
 ];
 
-/**
- * Display order on the home page. The first 10 show by default and the rest sit
- * behind "Show all". Sizes are chosen so every row of the bento grid adds up to
- * a full 12 columns when listed in this order.
- */
-const ORDER = [
+export const featuredSlugs = [
+  "routewise",
   "observability-pipeline",
-  "pharmatrace",
-  "razor-agent-payment-risk",
-  "flashgraph",
-  "fact-verifier",
-  "collegefind",
-  "schamroth-detection",
-  "patentdoc-copilot",
+  "research-paper-navigator",
   "devsync",
-  "battery-guard",
-  "vjepa-video",
-  "nexusbank",
-];
+  "pharmatrace",
+  "collegefind",
+] as const;
 
-export const projects: Project[] = ORDER.map((slug) => allProjects.find((p) => p.slug === slug)!);
+export const projects = [...allProjects].sort((a, b) => {
+  const rank = (slug: string) => {
+    const i = featuredSlugs.findIndex((featured) => featured === slug);
+    return i < 0 ? featuredSlugs.length : i;
+  };
+  return rank(a.slug) - rank(b.slug);
+});
 
-/** Smaller projects listed without a case study. */
-export type ArchiveItem = {
-  title: string;
-  description: string;
-  tech: string[];
-  href?: string;
-  live?: string;
-};
-
-export const archive: ArchiveItem[] = [
-  {
-    title: "PDF OCR and structure extraction",
-    description: "Validation, OCR, table normalisation and RAG-ready chunking with a batch CLI.",
-    tech: ["Python", "Pydantic", "pytest"],
-    href: "https://github.com/KevinKattakayam/pdf-ocr",
-  },
-  {
-    title: "Invoice OCR to Excel",
-    description:
-      "Pulls invoice fields and line-item tables from images and PDFs into Excel and JSON.",
-    tech: ["PaddleOCR", "OpenPyXL"],
-    href: "https://github.com/KevinKattakayam/bill_excel",
-  },
-  {
-    title: "GhostWorker",
-    description: "Multi-agent bias detection and legal appeal generation across 5+ jurisdictions.",
-    tech: ["FastAPI", "LangGraph", "Next.js"],
-    href: "https://github.com/KevinKattakayam/ghost_worker",
-  },
-  {
-    title: "AI Research Co-Scientist",
-    description: "Team project: a GenAI module for literature review and hypothesis generation.",
-    tech: ["LangChain", "ChromaDB"],
-    href: "https://github.com/KevinKattakayam/co_research_scientist",
-  },
-  {
-    title: "Research Paper Navigator",
-    description: "Semantic paper search with summaries from a local LLM.",
-    tech: ["Sentence Transformers", "FAISS", "Ollama"],
-    href: "https://github.com/KevinKattakayam/Research-Paper-Navigator",
-  },
-  {
-    title: "QuickClip",
-    description:
-      "Share text, code, passwords and files between two devices over a direct WebRTC link. No sign-up or storage.",
-    tech: ["WebRTC", "PeerJS", "JavaScript"],
-    href: "https://github.com/KevinKattakayam/copy-paste",
-    live: "https://quickclip1.netlify.app/",
-  },
-  {
-    title: "Financial report insights engine",
-    description:
-      "A retrieval-augmented generation app that pulls insights out of financial documents.",
-    tech: ["RAG", "Python"],
-    href: "https://github.com/KevinKattakayam/financereport",
-  },
-  {
-    title: "Energy behaviour prediction",
-    description:
-      "Machine learning that predicts energy consumption patterns across campus buildings.",
-    tech: ["Python", "Machine learning"],
-    href: "https://github.com/KevinKattakayam/energy",
-  },
-  {
-    title: "Smart Copy History",
-    description:
-      "A Chrome extension that supercharges the clipboard with a history you can browse.",
-    tech: ["Chrome extension", "JavaScript"],
-    href: "https://github.com/KevinKattakayam/copy_extension",
-  },
-  {
-    title: "ACGP: governance console for AI agent payments",
-    description:
-      "An interactive prototype that runs agent payments through seven governance layers and simulates spoofing, mission-drift, swarm and policy-bypass attacks.",
-    tech: ["React", "TypeScript", "Vite", "Tailwind CSS"],
-    href: "https://github.com/KevinKattakayam/amex",
-  },
-  {
-    title: "Twitter sentiment analysis",
-    description:
-      "Six models, from Naive Bayes to a voting ensemble, on TF-IDF and VADER features, compared in a Streamlit dashboard.",
-    tech: ["scikit-learn", "NLP", "Streamlit"],
-    href: "https://github.com/KevinKattakayam/sentiment_analysis",
-  },
-  {
-    title: "Fingerprint enhancement",
-    description:
-      "High-pass Fourier filtering (Butterworth, Gaussian, ideal) plus CLAHE to sharpen ridge detail for biometric matching.",
-    tech: ["OpenCV", "NumPy", "FFT"],
-    href: "https://github.com/KevinKattakayam/fingerprint_enhancement",
-  },
-  {
-    title: "Adidas sales dashboard",
-    description:
-      "An interactive analytics dashboard with rolling trends, region and product filters, profit scatter and a correlation heatmap.",
-    tech: ["Dash", "Plotly", "pandas"],
-    href: "https://github.com/KevinKattakayam/dv_adidas_graph",
-  },
-  {
-    title: "Karunya Admission Guide Bot",
-    description:
-      "A RAG chatbot answering campus and admission questions from institutional documents.",
-    tech: ["LangChain", "FAISS"],
-    // Add the repo URL once it's public, e.g. href: "https://github.com/KevinKattakayam/<repo>",
-  },
-];
+export const featuredProjects = projects.slice(0, featuredSlugs.length);
 
 export function getProject(slug: string) {
   return projects.find((p) => p.slug === slug);

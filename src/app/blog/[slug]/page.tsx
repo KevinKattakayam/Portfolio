@@ -4,8 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { getPost, posts } from "@/content/posts";
+import { articleHeadingId } from "@/lib/article-headings";
 import { site } from "@/data/site";
-import { asset, formatDate } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: post.title,
     description: post.summary,
-    alternates: { canonical: asset(`/blog/${post.slug}/`) },
+    alternates: { canonical: `/blog/${post.slug}/` },
     openGraph: {
       type: "article",
       title: post.title,
@@ -68,7 +69,21 @@ export default async function PostPage({ params }: Props) {
         </p>
         <ShareButton title={post.title} className="mt-6" />
       </header>
-      <div className="prose-kk mt-14">
+      {post.sections?.length ? (
+        <nav aria-label="On this page" className="border-line mt-8 max-w-[68ch] border-y py-4">
+          <h2 className="font-semibold">On this page</h2>
+          <ul className="mt-2 grid gap-1">
+            {post.sections.map((section) => (
+              <li key={section}>
+                <a className="text-accent underline" href={`#${articleHeadingId(section)}`}>
+                  {section}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
+      <div className="prose-kk mt-10">
         <Body />
       </div>
       <footer className="border-line mt-20 max-w-[68ch] border-t pt-8">

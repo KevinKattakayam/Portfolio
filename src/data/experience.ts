@@ -5,6 +5,7 @@ export type TimelineEntry = {
   start: string; // display text
   end: string;
   current?: boolean;
+  duration?: string;
   points: string[];
   tech?: string[];
 };
@@ -14,14 +15,15 @@ export const timeline: TimelineEntry[] = [
   {
     kind: "work",
     title: "Full Stack AI Developer Intern",
+    duration: "2 months",
     org: "TheAiSignal",
     start: "May 2026",
     end: "Jul 2026",
     points: [
-      "Built AI-powered features across a React frontend, a FastAPI backend and the REST API between them, for production applications.",
-      "Maintained deployment pipelines and release workflows across several projects with GitHub and Cloudflare.",
+      "Contributed React screens and Python/FastAPI services to AI-enabled products, integrating them through REST APIs.",
+      "Supported GitHub and Cloudflare release workflows.",
     ],
-    tech: ["React", "FastAPI", "Cloudflare"],
+    tech: ["React", "Python", "FastAPI", "REST APIs", "Cloudflare"],
   },
   {
     kind: "work",
@@ -54,7 +56,7 @@ export const timeline: TimelineEntry[] = [
     start: "May 2025",
     end: "Jun 2025",
     points: [
-      "Built PatentDoc Co-Pilot: five CrewAI agents covering claim writing, prior-art search and IPO compliance, exporting a full filing package.",
+      "Built PatentDoc Co-Pilot with five CrewAI agents for drafting and review, with PDF and DOCX export.",
     ],
     tech: ["CrewAI", "Streamlit"],
   },

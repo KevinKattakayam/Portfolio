@@ -1,8 +1,9 @@
 "use client";
 
-import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { motion, useMotionValue, useSpring } from "motion/react";
 import { useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { useSiteReducedMotion } from "@/lib/site-motion";
 
 /**
  * Pulls its child toward the pointer while hovered, then springs back.
@@ -18,7 +19,7 @@ export function Magnetic({
   className?: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useSiteReducedMotion();
   const x = useSpring(useMotionValue(0), { stiffness: 220, damping: 15, mass: 0.4 });
   const y = useSpring(useMotionValue(0), { stiffness: 220, damping: 15, mass: 0.4 });
 
@@ -38,7 +39,7 @@ export function Magnetic({
       ref={ref}
       onPointerMove={onMove}
       onPointerLeave={reset}
-      style={{ x, y }}
+      style={reduce ? undefined : { x, y }}
       className={cn("inline-block", className)}
     >
       {children}

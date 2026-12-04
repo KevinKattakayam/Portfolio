@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { posts } from "@/content/posts";
-import { asset, formatDate } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Writing",
   description:
     "Notes on engineering decisions from Kevin Kattakayam's projects: LLM agents, distributed systems and more.",
-  alternates: { canonical: asset("/blog/") },
+  alternates: { canonical: "/blog/" },
 };
 
 export default function BlogIndex() {

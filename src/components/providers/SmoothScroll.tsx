@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { useSiteReducedMotion } from "@/lib/site-motion";
 
 /**
  * Lenis smooth scrolling, loaded on demand. It only runs for mouse/trackpad
@@ -10,11 +11,10 @@ import { useEffect, type ReactNode } from "react";
  */
 export function SmoothScroll({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const reduced = useSiteReducedMotion();
 
   useEffect(() => {
-    const skip =
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      window.matchMedia("(pointer: coarse)").matches;
+    const skip = reduced || window.matchMedia("(pointer: coarse)").matches;
     if (skip) return;
 
     let cancelled = false;
@@ -43,7 +43,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       lenis?.destroy();
       delete window.__lenis;
     };
-  }, []);
+  }, [reduced]);
 
   // New page: start at the top, or at the #hash target.
   useEffect(() => {

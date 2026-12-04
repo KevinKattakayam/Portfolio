@@ -11,7 +11,9 @@ declare global {
  * is active and falls back to native scrolling (instant for reduced motion).
  */
 export function scrollToTarget(target: string | number) {
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce =
+    document.documentElement.dataset.siteMotion === "reduced" ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const el = typeof target === "string" ? document.getElementById(target.replace(/^#/, "")) : null;
   const top = typeof target === "number" ? target : 0;
 

@@ -10,7 +10,7 @@ export function AvailabilityBadge({ className }: { className?: string }) {
         className,
       )}
     >
-      <span className="relative flex size-2.5" aria-hidden>
+      <span className="relative flex size-2.5 shrink-0" aria-hidden>
         {open && (
           <span className="bg-accent absolute inset-0 animate-ping rounded-full opacity-60 motion-reduce:hidden" />
         )}

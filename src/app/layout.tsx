@@ -1,9 +1,6 @@
+import { RevealOnScroll } from "@/components/fx/RevealOnScroll";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Cursor } from "@/components/fx/Cursor";
-import { Easter } from "@/components/fx/Easter";
-import { Intro, introScript } from "@/components/fx/Intro";
-import { ScrollProgress } from "@/components/fx/ScrollProgress";
 import { Shortcuts } from "@/components/fx/Shortcuts";
 import { Toaster } from "@/components/fx/Toaster";
 import { Footer } from "@/components/layout/Footer";
@@ -12,7 +9,6 @@ import { Providers } from "@/components/providers/Providers";
 import { LazyCommandPalette } from "@/components/ui/LazyCommandPalette";
 import { LazyTerminal } from "@/components/ui/LazyTerminal";
 import { site } from "@/data/site";
-import { asset } from "@/lib/utils";
 import "./globals.css";
 
 // Free, open-source (OFL) variable fonts, self-hosted from /src/app/fonts via
@@ -38,7 +34,7 @@ const jetbrains = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name}: ${site.role}, AI and backend`,
+    default: `${site.name} | Software Engineering Portfolio`,
     template: `%s | ${site.name}`,
   },
   description: site.description,
@@ -59,33 +55,31 @@ export const metadata: Metadata = {
     "portfolio",
   ],
   alternates: {
-    canonical: asset("/"),
-    types: { "application/rss+xml": [{ url: asset("/feed.xml"), title: `${site.name}: Writing` }] },
+    canonical: "/",
+    types: { "application/rss+xml": [{ url: "/feed.xml", title: `${site.name}: Writing` }] },
   },
   openGraph: {
     type: "website",
-    url: asset("/"),
+    url: "/",
     siteName: site.name,
     title: `${site.name}, ${site.role}`,
     description: site.tagline,
     locale: "en_IN",
-    images: [
-      { url: asset("/og.png"), width: 1200, height: 630, alt: `${site.name}, ${site.role}` },
-    ],
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: `${site.name}, ${site.role}` }],
   },
   twitter: {
     card: "summary_large_image",
     title: `${site.name}, ${site.role}`,
     description: site.tagline,
-    images: [asset("/og.png")],
+    images: ["/og.png"],
   },
   robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#edeff3" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0e1f" },
+    { media: "(prefers-color-scheme: light)", color: "#eef3fa" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1222" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -98,9 +92,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
       className={`${bricolage.variable} ${jetbrains.variable}`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: introScript }} />
-      </head>
       <body>
         <a
           href="#main"
@@ -109,19 +100,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <Providers>
-          <Intro />
-          <ScrollProgress />
+          <div className="site-reading-progress" aria-hidden="true" />
+          <RevealOnScroll />
           <Navbar />
           <main id="main">{children}</main>
           <Footer />
           <LazyCommandPalette />
           <LazyTerminal />
           <Shortcuts />
-          <Cursor />
           <Toaster />
-          <Easter />
         </Providers>
-        <div className="grain" aria-hidden />
       </body>
     </html>
   );

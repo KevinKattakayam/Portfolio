@@ -11,6 +11,7 @@ export type PostMeta = {
   date: string; // ISO
   readingMinutes: number;
   tags: string[];
+  sections?: string[];
 };
 
 export const posts: PostMeta[] = [
@@ -22,15 +23,27 @@ export const posts: PostMeta[] = [
     date: "2026-08-14",
     readingMinutes: 5,
     tags: ["Kafka", "Rust", "Distributed systems"],
+    sections: [
+      "The shape of the pipeline",
+      "Commit after the write, not before",
+      "Don't hammer a struggling database",
+      "Proving it",
+    ],
   },
   {
     slug: "a-jargon-firewall-for-llm-outputs",
     title: "A jargon firewall for LLM outputs",
     summary:
-      "Using Pydantic validators to stop a medical assistant from inventing terminology, instead of hoping the prompt is enough.",
+      "Using Pydantic validators to constrain the vocabulary of generated patient-facing summaries.",
     date: "2026-06-02",
     readingMinutes: 4,
     tags: ["LLMs", "Pydantic", "LangGraph"],
+    sections: [
+      "Prompts are requests, not guarantees",
+      "Validate the output like any other untrusted input",
+      "Context makes warnings useful",
+      "What I took from it",
+    ],
   },
 ];
 

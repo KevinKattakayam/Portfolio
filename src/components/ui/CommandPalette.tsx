@@ -19,6 +19,9 @@ import {
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { posts } from "@/content/posts";
+import { archive } from "@/data/project-archive";
+import { credentials, publication, research } from "@/data/credentials";
+import { skillGroups } from "@/data/skills";
 import { projects } from "@/data/projects";
 import { nav, resumes, site } from "@/data/site";
 import { copyText, emit, EVENTS, toast } from "@/lib/events";
@@ -75,7 +78,8 @@ export function CommandPalette({ initialOpen = false }: { initialOpen?: boolean 
     >
       <div className="glass shadow-soft overflow-hidden rounded-3xl">
         <Command.Input
-          placeholder="Search sections, projects, actions"
+          aria-label="Search portfolio"
+          placeholder="Search projects, skills, credentials"
           className="border-line text-step-0 text-ink placeholder:text-muted h-14 w-full border-b bg-transparent px-5 outline-none"
         />
         <Command.List
@@ -92,6 +96,12 @@ export function CommandPalette({ initialOpen = false }: { initialOpen?: boolean 
                 {n.label}
               </Item>
             ))}
+            <Item icon={<FileText />} onSelect={() => run(() => router.push("/work/"))}>
+              Project archive
+            </Item>
+            <Item icon={<FileText />} onSelect={() => run(() => router.push("/recruiter/"))}>
+              Recruiter overview
+            </Item>
             <Item icon={<FileText />} onSelect={() => run(() => router.push("/blog/"))}>
               All writing
             </Item>
@@ -109,6 +119,48 @@ export function CommandPalette({ initialOpen = false }: { initialOpen?: boolean 
                 {p.title}
               </Item>
             ))}
+            {archive.map((project) => (
+              <Item
+                key={project.id}
+                icon={<Briefcase />}
+                keywords={project.tech}
+                onSelect={() => run(() => window.open(project.href, "_blank", "noopener"))}
+              >
+                {project.title}
+              </Item>
+            ))}
+          </Group>
+
+          <Group heading="Research and credentials">
+            {[publication, ...research].map((entry) => (
+              <Item
+                key={entry.title}
+                icon={<FileText />}
+                onSelect={() => run(() => window.open(entry.href, "_blank", "noopener"))}
+              >
+                {entry.title}
+              </Item>
+            ))}
+            {credentials.map((entry) => (
+              <Item
+                key={entry.title}
+                icon={<FileText />}
+                keywords={[entry.issuer]}
+                onSelect={() => goToSection("credentials")}
+              >
+                {entry.title}
+              </Item>
+            ))}
+          </Group>
+
+          <Group heading="Skills">
+            {skillGroups
+              .flatMap(({ skills }) => skills)
+              .map((skill) => (
+                <Item key={skill} icon={<Hash />} onSelect={() => goToSection("skills")}>
+                  {skill}
+                </Item>
+              ))}
           </Group>
 
           {posts.length > 0 && (

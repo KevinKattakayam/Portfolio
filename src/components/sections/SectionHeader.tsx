@@ -16,7 +16,7 @@ export function SectionHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className={cn("grid-12 mb-12 gap-y-5 md:mb-16", className)}>
+    <header data-reveal className={cn("grid-12 mb-12 gap-y-5 md:mb-16", className)}>
       <h2 id={`${id}-title`} className="display text-step-5 col-span-4 md:col-span-6">
         {title}
       </h2>

@@ -1,11 +1,12 @@
 "use client";
 
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
-import { Command, Menu, SquareTerminal } from "lucide-react";
+import { Command, Menu, Search, SquareTerminal } from "lucide-react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Magnetic } from "@/components/fx/Magnetic";
-import { ResumeMenu } from "@/components/ui/ResumeMenu";
+
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { nav } from "@/data/site";
 import { emit, EVENTS } from "@/lib/events";
@@ -40,43 +41,33 @@ const ids = ["top", ...nav.map((n) => n.id)];
 
 export function Navbar() {
   const { scrollY } = useScroll();
-  const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const active = useActiveSection(ids);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
 
-  // Hide on scroll down, show on scroll up.
-  useMotionValueEvent(scrollY, "change", (y) => {
-    const prev = scrollY.getPrevious() ?? 0;
-    setScrolled(y > 24);
-    setHidden(y > 160 && y > prev + 2 && !menuOpen);
-    if (y < prev - 2) setHidden(false);
-  });
+  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 24));
 
   return (
     <>
-      <motion.header
-        className="fixed inset-x-0 top-0 z-50 pt-3"
-        animate={{ y: hidden ? "-110%" : "0%" }}
-        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      >
+      <header className="fixed inset-x-0 top-0 z-50 pt-2 sm:pt-3">
         <div className="container-grid">
           <nav
             aria-label="Main"
             className={cn(
-              "flex h-[var(--header-h)] items-center justify-between rounded-full pr-2 pl-4 transition-[background-color,border-color,box-shadow] duration-500",
-              scrolled ? "glass shadow-soft" : "border border-transparent",
+              "flex h-[var(--header-h)] items-center justify-between rounded-xl px-1 transition-[background-color,border-color,box-shadow] duration-300 sm:px-3",
+              scrolled ? "site-nav-scrolled shadow-soft" : "border border-transparent",
             )}
           >
             <Logo />
 
-            <ul className="hidden items-center gap-1 lg:flex">
+            <ul className="hidden items-center gap-1 xl:flex">
               {nav.map((item) => (
                 <li key={item.id}>
                   <SectionLink
                     id={item.id}
                     aria-current={active === item.id ? "true" : undefined}
-                    className="text-step--1 text-muted hover:text-ink aria-[current=true]:text-ink relative isolate block rounded-full px-4 py-2 transition-colors"
+                    className="text-step--1 text-muted hover:text-ink aria-[current=true]:text-ink relative isolate block rounded-full px-3 py-2 transition-colors"
                   >
                     {active === item.id && (
                       <motion.span
@@ -95,6 +86,14 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => emit(EVENTS.openPalette)}
+                aria-label="Search portfolio"
+                className="text-ink hover:bg-surface-2 grid size-10 place-items-center rounded-full transition-colors sm:hidden"
+              >
+                <Search className="size-[18px]" aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={() => emit(EVENTS.openPalette)}
                 aria-label="Open command menu (Ctrl or Command + K)"
                 className="text-step--1 text-muted hover:bg-surface-2 hover:text-ink hidden h-10 items-center gap-2 rounded-full px-3 transition-colors sm:flex"
               >
@@ -106,19 +105,24 @@ export function Navbar() {
                 onClick={() => emit(EVENTS.openTerminal)}
                 aria-label="Open terminal (backtick key)"
                 title="Terminal ( ` )"
-                className="text-ink hover:bg-surface-2 grid size-10 place-items-center rounded-full transition-colors"
+                className="text-ink hover:bg-surface-2 hidden size-10 place-items-center rounded-full transition-colors sm:grid"
               >
                 <SquareTerminal className="size-[18px]" aria-hidden />
               </button>
               <ThemeToggle />
-              <ResumeMenu className="hidden sm:block" />
-              <Magnetic className="lg:hidden">
+              <Link
+                href="/recruiter/"
+                className="border-line hover:border-accent text-step--1 hidden rounded-full border px-3 py-2 sm:block"
+              >
+                Resume
+              </Link>
+              <Magnetic className="xl:hidden">
                 <button
                   type="button"
                   onClick={() => setMenuOpen(true)}
                   aria-label="Open menu"
                   aria-expanded={menuOpen}
-                  aria-controls="mobile-menu"
+                  aria-controls={menuOpen ? "mobile-menu" : undefined}
                   className="bg-ink text-bg grid size-10 place-items-center rounded-full"
                 >
                   <Menu className="size-[18px]" aria-hidden />
@@ -127,8 +131,8 @@ export function Navbar() {
             </div>
           </nav>
         </div>
-      </motion.header>
-      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+      </header>
+      <MobileMenu open={menuOpen} onClose={closeMenu} />
     </>
   );
 }

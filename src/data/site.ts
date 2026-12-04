@@ -8,32 +8,26 @@ export const site = {
   initials: "KK",
   // Used for canonical URLs, Open Graph, sitemap and JSON-LD. Update after deploying.
   url: "https://kevinkattakayam.dev",
-  role: "Software engineer",
-  // Rotating text in the hero. Each maps to one of the resume variants below.
-  roles: ["AI engineer", "backend engineer", "full-stack engineer", "ML researcher"],
-  tagline: "I build multi-agent AI systems and the backend that keeps them reliable.",
+  role: "Software engineering",
+  graduationYear: "2027",
+  focus: "Software Engineering · Backend, Full Stack & Applied AI",
+  intro:
+    "I’m a B.Tech Computer Science and Engineering student specializing in AI and ML at Karunya Institute of Technology and Sciences. I built RouteWise for planning trips across transport modes, Research Paper Navigator for searching PDFs and citing exact passages, and a Go and Rust metrics pipeline that I tested for crash recovery.",
+  tagline: "Backend systems, collaborative web apps, and AI tools with source citations.",
   description:
-    "Kevin Kattakayam is a software engineer graduating in 2027, working on multi-agent LLM systems, RAG, computer vision and distributed backends in Go, Rust and Python.",
+    "Kevin Kattakayam is a B.Tech Computer Science and Engineering student at Karunya Institute of Technology and Sciences, graduating in 2027. His work spans backend engineering, full-stack development, and applied AI.",
   location: "Coimbatore, India",
   timeZone: "Asia/Kolkata",
   email: "kevinbastin369@gmail.com",
   availability: {
     open: true,
-    label: "Open to internships and full-time roles",
+    label: "Open to full-time software engineering roles · Available to start immediately",
   },
   socials: [
     { label: "GitHub", href: "https://github.com/KevinKattakayam" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/kevin-kattakayam-6805a3290" },
     { label: "IEEE paper", href: "https://ieeexplore.ieee.org/document/11469562" },
   ],
-  githubUser: "KevinKattakayam",
-  /**
-   * Public repos that should never appear in the live "Recently on GitHub" list.
-   * Names are matched case-insensitively. Add any repo name here to hide it.
-   */
-  hiddenRepos: ["varco-coverage-not-lexicons", "Kevinbastin", "KevinKattakayam","Portfolio"],
-  // Put your photo at /public/images/kevin.jpg (the one from your old site works).
-  // If the file is missing, a monogram is shown instead.
   photo: "/images/kevin.jpg",
 } as const;
 
@@ -55,53 +49,29 @@ export const FORM_ACCESS_KEY = ""; // Web3Forms only. This key is public by desi
  */
 export const ANALYTICS_ENABLED = false;
 
-export type ResumeVariant = { id: string; label: string; detail: string; file: string };
+export const resumeFile = "/resume/Kevin_Kattakayam_Software_Engineer_Resume_2027.pdf";
 
-/** Resume PDFs in /public/resume. Recruiters pick the one that matches the role. */
-export const resumes: ResumeVariant[] = [
+export const resumes = [
   {
-    id: "general",
-    label: "General",
-    detail: "AI, backend and full stack on one page",
-    file: "/resume/Kevin_Kattakayam_Resume.pdf",
-  },
-  {
-    id: "ai",
-    label: "AI / ML engineer",
-    detail: "Agents, RAG, OCR, applied ML",
-    file: "/resume/Kevin_Kattakayam_Resume_AI_ML.pdf",
-  },
-  {
-    id: "backend",
-    label: "Backend and distributed systems",
-    detail: "Go, Rust, Kafka, Kubernetes",
-    file: "/resume/Kevin_Kattakayam_Resume_Backend.pdf",
-  },
-  {
-    id: "fullstack",
-    label: "Full stack",
-    detail: "TypeScript, React, Next.js, Node",
-    file: "/resume/Kevin_Kattakayam_Resume_FullStack.pdf",
-  },
-  {
-    id: "research",
-    label: "ML research",
-    detail: "Computer vision, self-supervised video",
-    file: "/resume/Kevin_Kattakayam_Resume_ML_Research.pdf",
+    id: "resume",
+    label: "Résumé",
+    detail: "One-page software engineering résumé",
+    file: resumeFile,
   },
   {
     id: "cv",
     label: "Full CV",
-    detail: "Every project and certification",
-    file: "/resume/Kevin_Kattakayam_CV.pdf",
+    detail: "Expanded projects, experience and credentials",
+    file: "/resume/Kevin_Kattakayam_Full_CV_2027.pdf",
   },
-];
+] as const;
 
 export const nav = [
   { id: "work", label: "Work" },
-  { id: "about", label: "About" },
-  { id: "skills", label: "Skills" },
+  { id: "research", label: "Research" },
   { id: "experience", label: "Experience" },
+  { id: "credentials", label: "Credentials" },
+  { id: "about", label: "About" },
   { id: "writing", label: "Writing" },
   { id: "contact", label: "Contact" },
 ] as const;
