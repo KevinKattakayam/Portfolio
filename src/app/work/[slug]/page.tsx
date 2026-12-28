@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArchitectureFlow } from "@/components/work/ArchitectureFlow";
+import { ProjectArt } from "@/components/work/ProjectArt";
 import { CaseStudyKeys } from "@/components/work/CaseStudyKeys";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { featuredProjects, getProject, projects } from "@/data/projects";
@@ -58,18 +59,28 @@ export default async function CaseStudy({ params }: Props) {
       <div className="container-grid">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link href="/work/" className="editorial-link">← Project explorer</Link>
-          <ShareButton title={`${p.title} by ${site.name}`} />
-        </div>
-        <header className="mt-8 border-b border-line pb-8">
-          <p className="editorial-label">{p.category} · {p.status ?? "Project"}</p>
-          <h1 className="case-title display text-step-5 mt-4">{p.title}</h1>
-          <p className="text-step-2 mt-5 max-w-[36ch]">{p.summary}</p>
-          <p className="text-muted mt-4">{p.role}</p>
-          <div className="mt-3 flex flex-wrap gap-x-6">
-            {links.map(({ label, href }) => href && (
-              <a key={href} href={href} className="editorial-link">{label} ↗</a>
-            ))}
+          <div className="flex flex-wrap items-center gap-3">
+            <Link className="editorial-link" href={`/work/compare/?left=${p.slug}`}>Compare case study</Link>
+            <ShareButton title={`${p.title} by ${site.name}`} />
           </div>
+        </div>
+        <header className={p.cover ? "case-hero mt-5" : "case-hero case-hero-illustrated mt-5"}>
+          <div>
+            <p className="editorial-label">{p.category} · {p.status ?? "Project"}</p>
+            <h1 className="case-title display text-step-5 mt-4">{p.title}</h1>
+            <p className="text-step-2 mt-5 max-w-[36ch]">{p.summary}</p>
+            <p className="text-muted mt-4">{p.role}</p>
+            <div className="mt-3 flex flex-wrap gap-x-6">
+              {links.map(({ label, href }) => href && (
+                <a key={href} href={href} className="editorial-link">{label} ↗</a>
+              ))}
+            </div>
+          </div>
+          {!p.cover && (
+            <div className="case-hero-art" aria-hidden="true">
+              <ProjectArt variant={p.art} seed={p.slug} className="case-hero-illustration" />
+            </div>
+          )}
         </header>
         <nav className="case-jump" aria-label="In this case study">
           <a href="#the-problem">Problem</a>
@@ -120,6 +131,16 @@ export default async function CaseStudy({ params }: Props) {
           </ul>
         </Block>
         <Block id="outcome" title="Results and evidence">
+          {p.metrics.length > 0 && (
+            <dl className="case-metrics mb-6">
+              {p.metrics.map(({ label, value }) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd className="heading text-step-2">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
           <p>{p.caseStudy.result}</p>
           {p.evidence?.length ? (
             <ul className="case-evidence mt-5">

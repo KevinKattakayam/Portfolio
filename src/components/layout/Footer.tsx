@@ -3,6 +3,7 @@
 import { ArrowUp } from "lucide-react";
 import { Magnetic } from "@/components/fx/Magnetic";
 import { nav, site } from "@/data/site";
+import { emit, EVENTS } from "@/lib/events";
 import { scrollToTarget } from "@/lib/scroll";
 import { LocalTime } from "./LocalTime";
 import { SectionLink } from "./SectionLink";
@@ -76,6 +77,19 @@ export function Footer() {
       <div className="container-grid text-step--1 text-muted mt-16 flex flex-wrap justify-between gap-4">
         <p>
           © {new Date().getFullYear()} {site.name}
+        </p>
+        <p>
+          Built with Next.js, statically exported. Try{" "}
+          <kbd className="border-line rounded border px-1.5">Ctrl</kbd>{" "}
+          <kbd className="border-line rounded border px-1.5">K</kbd>, or{" "}
+          <button
+            type="button"
+            onClick={() => emit(EVENTS.openTerminal)}
+            className="link-underline hover:text-ink"
+          >
+            open the terminal
+          </button>
+          .
         </p>
       </div>
     </footer>

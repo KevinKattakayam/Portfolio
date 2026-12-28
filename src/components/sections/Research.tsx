@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { publication } from "@/data/credentials";
 import { getProject } from "@/data/projects";
@@ -73,7 +74,7 @@ export function Research() {
             </ul>
           </article>
           {routewise && (
-            <article className="border-line border-t pt-7">
+            <article data-reveal className="research-feature">
               <p className="editorial-label">Ongoing engineering research</p>
               <h3 className="heading text-step-3 mt-4">{routewise.title}</h3>
               <p className="text-muted mt-3">{routewise.summary}</p>
@@ -81,6 +82,11 @@ export function Research() {
                 The public showcase documents regional routing probes in Hyderabad and Coimbatore,
                 transfer checks, and how a disrupted journey can retain existing ticket commitments.
               </p>
+              {routewise.cover && (
+                <div className="research-cover">
+                  <Image src={asset(routewise.cover)} alt={routewise.coverAlt ?? ""} fill sizes="(min-width: 1024px) 36vw, 90vw" className="object-contain" />
+                </div>
+              )}
               <div className="mt-4 flex flex-wrap gap-x-5">
                 <Link className="editorial-link" href="/work/routewise/">Engineering showcase ↗</Link>
                 <a className="editorial-link" href={routewise.github}>Public documentation ↗</a>

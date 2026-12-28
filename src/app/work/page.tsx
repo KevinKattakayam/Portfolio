@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function WorkPage() {
   return (
-    <section className="container-grid section" aria-labelledby="archive-title">
+    <section className="container-grid page-top pb-[var(--section)]" aria-labelledby="archive-title">
       <div className="work-header !mb-0">
         <h1 id="archive-title" className="display text-step-5">
           Project explorer

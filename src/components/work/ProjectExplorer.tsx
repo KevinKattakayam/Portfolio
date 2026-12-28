@@ -1,11 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { archive } from "@/data/project-archive";
 import { categories, featuredSlugs, projects, projectStatuses } from "@/data/projects";
 import snapshot from "@/data/github-snapshot.json";
-import { formatDate } from "@/lib/utils";
+import { asset, formatDate } from "@/lib/utils";
 
 const dates = new Map(
   snapshot.repositories.map((repo) => [repo.name.toLowerCase(), repo.pushedAt]),
@@ -24,12 +25,14 @@ const entries = [
     featured: featured.has(project.slug),
     repository: project.github?.split("/").at(-1),
     live: project.live,
+    cover: project.cover,
   })),
   ...archive.map((project) => ({
     ...project,
     updated: dates.get(project.id.toLowerCase()),
     featured: false,
     repository: project.id,
+    cover: undefined,
   })),
 ];
 
@@ -69,7 +72,7 @@ export function ProjectExplorer() {
 
   return (
     <>
-      <div className="border-line mt-10 grid gap-4 rounded-2xl border p-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="border-line bg-surface/70 shadow-soft mt-10 grid gap-4 rounded-2xl border p-4 sm:grid-cols-2 lg:grid-cols-5">
         <label className="text-step--1">
           Search projects
           <input
@@ -132,7 +135,12 @@ export function ProjectExplorer() {
                   : "border-line bg-surface rounded-2xl border p-5"
               }
             >
-              <div>
+              <div className="min-w-0">
+                {view === "grid" && entry.cover && (
+                  <div className="relative mb-4 aspect-video overflow-hidden rounded-lg border border-line bg-surface-2">
+                    <Image src={asset(entry.cover)} alt="" fill sizes="(min-width: 1024px) 28vw, (min-width: 640px) 44vw, 86vw" className="object-contain" />
+                  </div>
+                )}
                 <p className="text-step--1 text-muted">
                   {entry.category} · {entry.status}
                 </p>

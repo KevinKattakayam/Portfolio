@@ -36,6 +36,7 @@ export function Shortcuts() {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
+  const dialog = useRef<HTMLDivElement>(null);
   const pending = useRef<number | null>(null);
 
   useEffect(() => {
@@ -70,16 +71,30 @@ export function Shortcuts() {
     return () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener(EVENTS.openShortcuts, onOpen);
+      if (pending.current !== null) {
+        window.clearTimeout(pending.current);
+        pending.current = null;
+      }
     };
   }, [pathname, router]);
 
   useEffect(() => {
     if (!open) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const closeButton = dialog.current?.querySelector("button");
+    closeButton?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" || e.key === "?") setOpen(false);
+      if (e.key === "Tab") {
+        e.preventDefault();
+        closeButton?.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      previous?.focus({ preventScroll: true });
+    };
   }, [open]);
 
   return (
@@ -95,6 +110,7 @@ export function Shortcuts() {
             aria-hidden
           />
           <motion.div
+            ref={dialog}
             role="dialog"
             aria-modal="true"
             aria-labelledby="shortcuts-title"
@@ -110,7 +126,6 @@ export function Shortcuts() {
               </h2>
               <button
                 type="button"
-                autoFocus
                 onClick={() => setOpen(false)}
                 aria-label="Close shortcuts"
                 className="hover:bg-surface-2 grid size-9 place-items-center rounded-full transition-colors"

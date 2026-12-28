@@ -1,44 +1,36 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { ArchitectureFlow } from "@/components/work/ArchitectureFlow";
 import { featuredProjects } from "@/data/projects";
-import { asset } from "@/lib/utils";
+import { ArchitectureFlow } from "@/components/work/ArchitectureFlow";
+import { ProjectCard } from "@/components/work/ProjectCard";
 
 export function Work() {
   const [lead, ...remaining] = featuredProjects;
 
   return (
-    <section id="work" aria-labelledby="work-title" className="section selected-work">
+    <section id="work" aria-labelledby="work-title" className="section">
       <div className="container-grid">
-        <header className="editorial-section-heading">
+        <header data-reveal className="work-header">
           <h2 id="work-title" className="display text-step-5">Selected engineering work</h2>
-          <Link href="/work/" className="editorial-link">Project explorer <ArrowUpRight size={16} aria-hidden /></Link>
+          <div className="flex flex-wrap gap-x-5">
+            <Link href="/work/compare/" className="editorial-link">Compare case studies</Link>
+            <Link href="/work/" className="editorial-link">Project explorer <ArrowUpRight size={16} aria-hidden /></Link>
+          </div>
         </header>
-        <article className="work-lead">
-          <div className="work-lead-copy">
-            <p className="editorial-label">{lead.category}</p>
-            <h3><Link href={`/work/${lead.slug}/`}>{lead.title}</Link></h3>
-            <p>{lead.summary}</p>
-            <Link className="editorial-link" href={`/work/${lead.slug}/`}>Read the case study <ArrowUpRight size={16} aria-hidden /></Link>
+        <article data-reveal className="pipeline-feature">
+          <div className="pipeline-copy">
+            <p className="project-category">{lead.category}</p>
+            <h3 className="heading text-step-4 mt-3">{lead.title}</h3>
+            <p className="mt-4 max-w-[44ch]">{lead.summary}</p>
+            <Link href={`/work/${lead.slug}/`} className="pipeline-link">
+              Read the case study <ArrowUpRight size={17} aria-hidden />
+            </Link>
           </div>
           {lead.architecture && <ArchitectureFlow architecture={lead.architecture} compact />}
         </article>
-        <ul className="work-list">
+        <ul className="featured-projects">
           {remaining.map((project) => (
-            <li key={project.slug}>
-              <Link href={`/work/${project.slug}/`} className="work-row">
-                <div className="work-row-title">
-                  <p className="editorial-label">{project.category} <span>·</span> {project.status}</p>
-                  <h3>{project.title}</h3>
-                </div>
-                <p>{project.summary}</p>
-                {project.cover && <div className="work-thumb">
-                  <Image src={asset(project.cover)} alt="" fill sizes="160px" className="object-cover object-top" />
-                </div>}
-                <ArrowUpRight className="work-arrow" size={22} aria-hidden />
-              </Link>
-            </li>
+            <li key={project.slug}><ProjectCard project={project} /></li>
           ))}
         </ul>
       </div>

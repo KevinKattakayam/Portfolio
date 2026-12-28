@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { asset, cn } from "@/lib/utils";
@@ -38,7 +39,7 @@ export function ProjectCard({ project, lead = false }: { project: Project; lead?
           )}
         </div>
         <div className="project-details">
-          <p className="project-category">{project.category}</p>
+          <p className="project-category">{project.category} · {project.status ?? "Project"}</p>
           <h3>{project.title}</h3>
           <p className="project-summary">{project.summary}</p>
           {metric && (
@@ -46,7 +47,7 @@ export function ProjectCard({ project, lead = false }: { project: Project; lead?
               <strong>{metric.value}</strong> <span>{metric.label}</span>
             </p>
           )}
-          <span className="project-case-label">Read case study</span>
+          <span className="project-case-label inline-flex items-center gap-2">Read case study <ArrowUpRight size={15} aria-hidden /></span>
         </div>
       </Link>
     </article>

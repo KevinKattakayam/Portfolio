@@ -9,6 +9,7 @@ export const skillGroups = [
     label: "AI and LLM systems",
     blurb: "Agents that call tools, check each other and return structured, validated output.",
     skills: [
+      "MCP",
       "LangGraph",
       "CrewAI",
       "LangChain",
@@ -31,13 +32,13 @@ export const skillGroups = [
     id: "frontend",
     label: "Frontend and product",
     blurb: "Fast, accessible interfaces, including ones that keep working offline.",
-    skills: ["TypeScript", "React", "Next.js", "Tailwind CSS", "PWA", "NextAuth", "Streamlit"],
+    skills: ["TypeScript", "React", "Next.js", "Tailwind CSS", "Yjs", "PWA", "Streamlit"],
   },
   {
     id: "data",
     label: "Data stores",
     blurb: "Picking the store for the access pattern, from OLAP to vectors.",
-    skills: ["PostgreSQL", "ClickHouse", "MongoDB", "Prisma", "Supabase", "PostGIS"],
+    skills: ["PostgreSQL", "SQLite", "ClickHouse", "MongoDB", "Prisma", "Supabase", "PostGIS"],
   },
   {
     id: "infra",
