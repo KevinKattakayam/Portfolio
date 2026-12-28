@@ -3,12 +3,13 @@ import Link from "next/link";
 import { ProjectExplorer } from "@/components/work/ProjectExplorer";
 
 export const metadata: Metadata = {
-  title: "Project archive",
+  title: "Project explorer",
   description:
     "Search Kevin Kattakayam’s projects in distributed systems, product engineering, applied AI and research.",
   alternates: { canonical: "/work/" },
   openGraph: {
-    title: "Project archive | Kevin Kattakayam",
+    images: ["/og.png"],
+    title: "Project explorer | Kevin Kattakayam",
     description: "Engineering case studies, research artifacts and public prototypes.",
     url: "/work/",
   },
@@ -16,10 +17,10 @@ export const metadata: Metadata = {
 
 export default function WorkPage() {
   return (
-    <section className="container-grid pt-32 pb-24" aria-labelledby="archive-title">
+    <section className="container-grid section" aria-labelledby="archive-title">
       <div className="work-header !mb-0">
         <h1 id="archive-title" className="display text-step-5">
-          Project archive
+          Project explorer
         </h1>
         <Link href="/work/compare/" className="link-underline">
           Compare case studies

@@ -1,5 +1,7 @@
 # Portfolio content sources
 
+This is the December 4 baseline. See the current [repository audit](docs/portfolio/REPOSITORY_AUDIT.md) and [content evidence](docs/portfolio/CONTENT_EVIDENCE.md) for the December 28 review.
+
 Audit date: 4 December 2026 (India). Public repository list from the GitHub API, checked against the default-branch tree of every nonempty repository. The table records the revisions read. Source files, benchmark records, tests and assets were inspected where they inform case studies. This was a portfolio evidence review.
 
 ## Primary evidence

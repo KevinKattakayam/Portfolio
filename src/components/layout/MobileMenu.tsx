@@ -73,6 +73,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
           className="container-grid flex flex-1 flex-col justify-center py-4"
         >
           <ul className="space-y-1">
+            <li><Link href="/work/" onClick={onClose} className="display text-step-3 block py-1">Project explorer</Link></li>
             {nav.map((item) => (
               <li key={item.id}>
                 <SectionLink

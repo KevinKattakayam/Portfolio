@@ -1,15 +1,12 @@
-import { RevealOnScroll } from "@/components/fx/RevealOnScroll";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Shortcuts } from "@/components/fx/Shortcuts";
 import { Toaster } from "@/components/fx/Toaster";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { Providers } from "@/components/providers/Providers";
-import { LazyCommandPalette } from "@/components/ui/LazyCommandPalette";
-import { LazyTerminal } from "@/components/ui/LazyTerminal";
 import { site } from "@/data/site";
 import "./globals.css";
+import "./editorial.css";
 
 // Free, open-source (OFL) variable fonts, self-hosted from /src/app/fonts via
 // next/font: preloaded, subset to Latin, zero requests to third parties, and the
@@ -78,8 +75,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eef3fa" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1222" },
+    { media: "(prefers-color-scheme: light)", color: "#f8f6ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b201b" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -101,13 +98,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <Providers>
           <div className="site-reading-progress" aria-hidden="true" />
-          <RevealOnScroll />
           <Navbar />
           <main id="main">{children}</main>
           <Footer />
-          <LazyCommandPalette />
-          <LazyTerminal />
-          <Shortcuts />
           <Toaster />
         </Providers>
       </body>

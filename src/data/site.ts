@@ -8,11 +8,11 @@ export const site = {
   initials: "KK",
   // Used for canonical URLs, Open Graph, sitemap and JSON-LD. Update after deploying.
   url: "https://kevinkattakayam.dev",
-  role: "Software engineering",
+  role: "Software Engineer",
   graduationYear: "2027",
-  focus: "Software Engineering · Backend, Full Stack & Applied AI",
+  focus: "Software Engineer · Backend, Full-Stack & Applied AI",
   intro:
-    "I’m a B.Tech Computer Science and Engineering student specializing in AI and ML at Karunya Institute of Technology and Sciences. I built RouteWise for planning trips across transport modes, Research Paper Navigator for searching PDFs and citing exact passages, and a Go and Rust metrics pipeline that I tested for crash recovery.",
+    "I build software for workflows where state matters: telemetry that has to survive a crash, policy changes that need replayable evidence, and research tools that take you back to the source.",
   tagline: "Backend systems, collaborative web apps, and AI tools with source citations.",
   description:
     "Kevin Kattakayam is a B.Tech Computer Science and Engineering student at Karunya Institute of Technology and Sciences, graduating in 2027. His work spans backend engineering, full-stack development, and applied AI.",
@@ -21,14 +21,14 @@ export const site = {
   email: "kevinbastin369@gmail.com",
   availability: {
     open: true,
-    label: "Open to full-time software engineering roles · Available to start immediately",
+    label: "Open to full-time software engineering roles",
   },
   socials: [
     { label: "GitHub", href: "https://github.com/KevinKattakayam" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/kevin-kattakayam-6805a3290" },
     { label: "IEEE paper", href: "https://ieeexplore.ieee.org/document/11469562" },
   ],
-  photo: "/images/kevin.jpg",
+  photo: "/images/kevin.webp",
 } as const;
 
 /**

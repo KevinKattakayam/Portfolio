@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { publication, research } from "@/data/credentials";
+import { publication } from "@/data/credentials";
+import { getProject } from "@/data/projects";
 import { asset } from "@/lib/utils";
 import { SectionHeader } from "./SectionHeader";
 
 export function Research() {
+  const routewise = getProject("routewise");
   const scholarlyArticle = {
     "@context": "https://schema.org",
     "@type": "ScholarlyArticle",
@@ -70,19 +72,21 @@ export function Research() {
               </li>
             </ul>
           </article>
-          <ul className="border-line divide-line divide-y border-y">
-            {research.map((entry) => (
-              <li key={entry.title} className="py-7">
-                <p className="text-muted text-step--1">{entry.status}</p>
-                <h3 className="heading text-step-2 mt-2">
-                  <a href={entry.href} className="link-underline hover:text-accent">
-                    {entry.title}
-                  </a>
-                </h3>
-                <p className="mt-3">{entry.detail}</p>
-              </li>
-            ))}
-          </ul>
+          {routewise && (
+            <article className="border-line border-t pt-7">
+              <p className="editorial-label">Ongoing engineering research</p>
+              <h3 className="heading text-step-3 mt-4">{routewise.title}</h3>
+              <p className="text-muted mt-3">{routewise.summary}</p>
+              <p className="mt-5">
+                The public showcase documents regional routing probes in Hyderabad and Coimbatore,
+                transfer checks, and how a disrupted journey can retain existing ticket commitments.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-x-5">
+                <Link className="editorial-link" href="/work/routewise/">Engineering showcase ↗</Link>
+                <a className="editorial-link" href={routewise.github}>Public documentation ↗</a>
+              </div>
+            </article>
+          )}
         </div>
       </div>
     </section>

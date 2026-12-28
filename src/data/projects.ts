@@ -62,8 +62,11 @@ export type Project = {
 export const categories: Category[] = ["AI systems", "Backend & infra", "Full stack", "Research"];
 
 import { additionalProjects } from "./additional-projects";
+import { engineeringProjects } from "./engineering-projects";
+import { assertPublicRepository } from "./public-repositories";
 
 const allProjects: Project[] = [
+  ...engineeringProjects,
   ...additionalProjects,
   {
     slug: "observability-pipeline",
@@ -75,7 +78,7 @@ const allProjects: Project[] = [
       },
     ],
     limitations:
-      "Measured on one 8-core laptop with Docker Compose. Replay can temporarily write duplicate physical rows until merge. Query-time deduplication uses FINAL or GROUP BY. The Helm and EKS configurations are deployment blueprints.",
+      "Measured on one 8-core laptop with Docker Compose. Raw reads use FINAL to collapse replayed rows. Materialized rollups can overcount on replay. Tenant isolation at query time requires a separate policy or application boundary. The Helm and EKS configurations are deployment blueprints.",
     title: "Distributed observability pipeline",
     summary: "A Kafka-to-ClickHouse metrics pipeline in Go and Rust with recorded crash recovery.",
     category: "Backend & infra",
@@ -108,21 +111,21 @@ const allProjects: Project[] = [
           title: "Ingestor (Go)",
           detail: "Gin, rate limiting, multi-tenancy, Avro validation, Redis cache",
         },
-        { title: "Kafka (KRaft)", detail: "3 topics, 6 partitions, RF=2, dead-letter queue" },
+        { title: "Kafka (KRaft)", detail: "Six raw-topic partitions, local single broker and a dead-letter topic" },
         {
           title: "Processor (Rust)",
           detail: "EWMA + Z-score anomalies, circuit breaker, batch writer",
         },
         {
           title: "Storage",
-          detail: "ClickHouse (90-day raw TTL, hourly and daily rollups)",
+          detail: "ClickHouse raw rows keyed by Kafka coordinates, with separate materialized rollups",
         },
         {
           title: "Observe",
           detail: "Grafana, AlertManager, Tempo and Jaeger via the OTel Collector",
         },
       ],
-      edges: ["HTTP / gRPC", "metrics.raw (Avro)", "consume", "commit after write", "query"],
+      edges: ["HTTP / gRPC", "Publish Avro", "Consume", "Write before committing offsets", "Query and chart"],
     },
     caseStudy: {
       problem:
@@ -148,7 +151,7 @@ const allProjects: Project[] = [
       solution: [
         "Kafka offsets are committed only after a successful ClickHouse write, giving at-least-once processing with a replay deduplication strategy.",
         "A circuit breaker opens after 5 consecutive failures and backs off exponentially to 60 seconds, so database failure backs off the consumer while Kafka retains uncommitted work.",
-        "A 12-component Helm chart with HPAs and PDBs, plus a Terraform blueprint for AWS EKS, describe how the stack would run in production.",
+        "Helm packages the ingestor and processor and expects Kafka, ClickHouse and Prometheus to be supplied separately. The repository includes an EKS blueprint.",
       ],
       result:
         "The processor crash trial recovered all 20,000 unique rows. A separate 60-second load test at 6,000 metrics/s measured 7.6 ms median p99 HTTP ingest over three runs. Every acknowledged row eventually reached ClickHouse, with a 42–54 second drain.",
@@ -159,8 +162,12 @@ const allProjects: Project[] = [
     status: "Prototype",
     evidence: [
       {
-        label: "Audit and verification report",
+        label: "Earlier audit and verification report",
         href: "https://github.com/KevinKattakayam/pharma_trace/blob/b554d7625a88/docs/FINAL_REPORT.md",
+      },
+      {
+        label: "V2.1 browser scope and evidence",
+        href: "https://github.com/KevinKattakayam/pharma_trace/blob/522d482d0a/docs/v2/BROWSER_ACCEPTANCE.md",
       },
     ],
     limitations:
@@ -189,7 +196,6 @@ const allProjects: Project[] = [
     size: "tall",
     metrics: [
       { value: "6", label: "LangGraph stages" },
-      { value: "188 + 19", label: "backend and frontend tests reported in project audit" },
       { value: "40", label: "audit records verified across eight PostgreSQL connections" },
     ],
     architecture: {
@@ -238,7 +244,7 @@ const allProjects: Project[] = [
         "Deployment configs for Railway (API) and Vercel (PWA).",
       ],
       result:
-        "The repository audit reports 188 backend and 19 frontend tests. A PostgreSQL concurrency test produced one valid 40-record audit chain across eight connections.",
+        "An earlier repository audit reports 188 backend tests and 19 frontend tests at its recorded checkpoint. A separate PostgreSQL concurrency test produced one valid 40-record audit chain across eight connections. V2.1 contains a newer evidence review interface and separately documented browser validation.",
     },
   },
   {
@@ -870,12 +876,12 @@ const allProjects: Project[] = [
 ];
 
 export const featuredSlugs = [
-  "routewise",
   "observability-pipeline",
-  "research-paper-navigator",
+  "logicguard",
   "devsync",
-  "pharmatrace",
-  "collegefind",
+  "research-paper-navigator",
+  "twiggy-genie",
+  "yatraseal",
 ] as const;
 
 export const projects = [...allProjects].sort((a, b) => {
@@ -886,7 +892,30 @@ export const projects = [...allProjects].sort((a, b) => {
   return rank(a.slug) - rank(b.slug);
 });
 
-export const featuredProjects = projects.slice(0, featuredSlugs.length);
+const slugs = new Set<string>();
+for (const project of projects) {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(project.slug) || slugs.has(project.slug)) {
+    throw new Error(`Invalid or duplicate project slug: ${project.slug}`);
+  }
+  slugs.add(project.slug);
+  if (project.github) assertPublicRepository(project.github);
+  for (const evidence of project.evidence ?? []) {
+    if (evidence.href.startsWith("https://github.com/KevinKattakayam/")) {
+      assertPublicRepository(evidence.href);
+    }
+  }
+  if (project.architecture && project.architecture.nodes.length !== project.architecture.edges.length + 1) {
+    throw new Error(`Invalid architecture flow: ${project.slug}`);
+  }
+}
+
+export const featuredProjects = featuredSlugs.map((slug) => {
+  const project = getProject(slug);
+  if (!project?.evidence?.length || !project.limitations || !project.status) {
+    throw new Error(`Featured projects need evidence, status and limitations: ${slug}`);
+  }
+  return project;
+});
 
 export function getProject(slug: string) {
   return projects.find((p) => p.slug === slug);

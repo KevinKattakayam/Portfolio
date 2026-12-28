@@ -14,6 +14,7 @@ export const metadata: Metadata = {
     `Kevin Kattakayam’s software engineering portfolio, résumé, and CV. B.Tech Computer Science and Engineering, expected graduation ${site.graduationYear}.`,
   alternates: { canonical: "/recruiter/" },
   openGraph: {
+    images: ["/og.png"],
     title: "Recruiter overview | Kevin Kattakayam",
     description: "Selected engineering work, qualifications and resume downloads.",
     url: "/recruiter/",
@@ -25,26 +26,26 @@ const tracks: Track[] = [
     id: "software",
     label: "Software engineering",
     detail:
-      "RouteWise handles journeys with timed connections, a Go/Rust pipeline demonstrates crash recovery, and Research Paper Navigator links search results to exact PDF passages.",
-    slugs: ["routewise", "observability-pipeline", "research-paper-navigator"],
+      "Explore a Go and Rust telemetry pipeline, a deterministic policy verifier and a citation-grounded research workspace.",
+    slugs: ["observability-pipeline", "logicguard", "research-paper-navigator"],
   },
   {
     id: "backend",
     label: "Backend",
-    detail: "See how the Kafka-to-ClickHouse pipeline recovers after a crash, how RouteWise checks journey constraints, and how DevSync preserves edit history.",
-    slugs: ["observability-pipeline", "routewise", "devsync"],
+    detail: "See how Kafka delivery survives a processor crash, how policy violations are replayed and how YatraSeal accounts for recovery capacity.",
+    slugs: ["observability-pipeline", "logicguard", "yatraseal"],
   },
   {
     id: "fullstack",
     label: "Full stack",
-    detail: "RouteWise connects web and Flutter clients to a journey API, and DevSync combines real-time editing with workspace permissions and durable history.",
-    slugs: ["routewise", "devsync", "collegefind"],
+    detail: "DevSync combines collaborative editing and workspace permissions. Twiggy Genie carries customer constraints from the interface into checkout.",
+    slugs: ["devsync", "twiggy-genie", "collegefind"],
   },
   {
     id: "ai",
     label: "Applied AI",
-    detail: "Research Paper Navigator evaluates retrieval and links results to exact PDF passages. PharmaTrace combines label OCR with checks and an audit trail.",
-    slugs: ["research-paper-navigator", "pharmatrace"],
+    detail: "Research Paper Navigator links results to exact PDF passages. Twiggy Genie routes model suggestions through typed MCP tools and enforceable commerce rules.",
+    slugs: ["research-paper-navigator", "twiggy-genie"],
   },
   {
     id: "research",

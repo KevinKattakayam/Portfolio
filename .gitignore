@@ -8,3 +8,5 @@ next-env.d.ts
 
 github-snapshot-review.json
 github-review-queue.json
+
+/.portfolio-local/
