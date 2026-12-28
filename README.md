@@ -8,7 +8,7 @@ Next.js App Router, React, TypeScript, Tailwind CSS, MDX, self-hosted typography
 
 ## Local setup
 
-Use Node.js 22 with npm.
+Use Node.js 22.19+ in the 22.x series, or Node.js 24, with npm.
 
 ```sh
 npm ci
@@ -35,7 +35,7 @@ Edit typed content under `src/data/`. Run `npm run github:review` after authenti
 
 ## Deployment
 
-The canonical domain is `https://kevinkattakayam.dev`. Cloudflare Workers Builds deploys `main` to the existing `kevinkattakayam` Worker. The build runs `npm run build` and Wrangler serves `out/` using the existing `wrangler.jsonc`. Leave `NEXT_PUBLIC_BASE_PATH` unset for production. GitHub Actions validates the root and `/Portfolio` exports on pull requests.
+The canonical domain is `https://kevinkattakayam.dev`. Cloudflare Workers Builds deploys `main` to the existing `kevinkattakayam` Worker. The build runs `npm run build` and the pinned Wrangler CLI serves `out/` using the existing `wrangler.jsonc`. Leave `NEXT_PUBLIC_BASE_PATH` unset for production. GitHub Actions validates the root and `/Portfolio` exports on pull requests.
 
 ## Portfolio documentation
 

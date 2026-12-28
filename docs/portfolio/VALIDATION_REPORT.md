@@ -55,3 +55,20 @@ The public GitHub refresh found no new candidates or changed tracked revisions. 
 The release scan checked candidate sources and 140 exported text assets for restricted repository URLs and common credential signatures. The export also passed a targeted assessment-reference scan. Assessment rows in the public audit omit source links and file details. Dashboard-only Cloudflare settings were inaccessible to the local Wrangler session. The GitHub Cloudflare application provides commit-linked build and deployment records.
 
 Final local acceptance passed 60 route and viewport combinations across the same five widths, including RouteWise. Browser interactions also verified dark-mode persistence after reload, switching back to light, reduced-motion preference, and a direct case-study reload. Axe reported zero violations in eight sampled route and theme combinations. Final local homepage Lighthouse scored 100 for performance, accessibility, best practices and SEO.
+
+## Cloudflare preview and dependency review
+
+Cloudflare preview build `f24cd502-231a-4d86-8772-ed96a825da8d` built the Next.js export successfully. Its first failure was `npx wrangler preview`, which required a top-level `"previews": {}` entry in `wrangler.jsonc`. The empty block suits this static Worker because its asset directory and compatibility date are top-level settings and it has no preview-specific bindings. The Worker name, asset routing and production settings remain unchanged. Wrangler is pinned to the build’s tested version, `4.177.0`, as a development dependency. Use Node.js 22.19 or later in the 22.x series, or Node.js 24.
+
+The baseline audit reported one critical, one high and eight moderate package findings. The baseline audit with `--omit=dev` reported zero. The affected packages came through lint tooling. They are used for local and CI checks and are outside the static export and its Worker runtime.
+
+| Package or group | Dependency path | Locked remediation |
+| --- | --- | --- |
+| `cross-spawn` | ESLint → cross-spawn. Critical and high advisories affect Windows process spawning. The hosted build runs on Linux. | 7.0.6 → 7.1.2 |
+| `zod` | eslint-config-next → eslint-plugin-react-hooks → zod. High severity resource exhaustion during validation. The portfolio does not use this dependency for request validation. | 4.6.5 → 4.6.7 |
+| `minimatch`, TypeScript ESLint packages | eslint-config-next → typescript-eslint → @typescript-eslint/typescript-estree → minimatch. Six upstream package findings reflect the affected dependency chain. | TypeScript ESLint 8.71.0 → 8.77.0 and minimatch 10.2.6 → 11.0.28 |
+| `semver` | ESLint config resolver, Babel and TypeScript ESLint dependency paths. Moderate denial-of-service advisory in range parsing. | 6.3.1 → 6.3.2 and 7.8.5 → 7.8.6 |
+
+The targeted lockfile updates stay within parent dependency ranges. Next.js, React and the application code remain at the previously validated revisions.
+
+After remediation, both the full npm audit and the non-development audit reported zero findings. Clean install, lint, type checking, production build and static export validation passed. The pinned Wrangler dry-run passed and local Worker routing returned the expected redirect and 404. Desktop and mobile Chromium regression passed 24 route and viewport combinations, including eight axe scans with zero violations. The targeted credential and restricted-data scan found zero matches.
