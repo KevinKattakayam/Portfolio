@@ -7,9 +7,9 @@ export const additionalProjects: Project[] = [
     summary:
       "A research workspace that links evidence search results to the exact passage in a PDF.",
     category: "AI systems",
-    status: "Project",
+    status: "Prototype",
     year: "2026",
-    role: "Personal project",
+    role: "Personal project · ingestion, retrieval and citation review",
     tech: [
       "Python",
       "FastAPI",
@@ -22,6 +22,8 @@ export const additionalProjects: Project[] = [
       "Playwright",
     ],
     github: "https://github.com/KevinKattakayam/Research-Paper-Navigator",
+    live: "https://research-paper-navigator-jj1u.onrender.com/",
+    demoLabel: "Public landing page",
     cover: "/images/projects/paper-navigator.webp",
     coverAlt:
       "Research Paper Navigator showing the paper library, PDF reader and an exact citation highlight",
@@ -30,7 +32,7 @@ export const additionalProjects: Project[] = [
     size: "small",
     metrics: [
       { value: "93.6%", label: "Recall@10, SciFact development split with 188 labeled claims" },
-      { value: "204", label: "local regression tests passed, two OCR skips" },
+      { value: "277", label: "local V2.1 tests reported passed, with two intentional OCR skips" },
     ],
     architecture: {
       nodes: [
@@ -46,8 +48,12 @@ export const additionalProjects: Project[] = [
     },
     evidence: [
       {
-        label: "Validation log",
-        href: "https://github.com/KevinKattakayam/Research-Paper-Navigator/blob/2a52ba5fbf06/docs/VALIDATION_LOG.md",
+        label: "V2.1 source and deployment matrix",
+        href: "https://github.com/KevinKattakayam/Research-Paper-Navigator/blob/6612c39024/README.md#release-status",
+      },
+      {
+        label: "Result comparability evaluation",
+        href: "https://github.com/KevinKattakayam/Research-Paper-Navigator/blob/6612c39024/docs/RESULT_COMPARABILITY_EVALUATION.md",
       },
       {
         label: "Retrieval evaluation",
@@ -55,7 +61,7 @@ export const additionalProjects: Project[] = [
       },
     ],
     limitations:
-      "The public production page describes the product. Signed-in document workflows have separate staging acceptance gates. The SciFact result measures retrieval on labeled title and abstract evidence.",
+      "The published V2.1 source adds table-result provenance. The older production landing and account entry are separate from the signed-in V2 staging workspace. Hosted V2.1 acceptance and the shared database migrations remain open.",
     caseStudy: {
       problem:
         "A generated literature summary is difficult to verify without the underlying quote, page and exact reader location.",
@@ -70,15 +76,15 @@ export const additionalProjects: Project[] = [
         },
         {
           title: "Measure retrieval",
-          body: "Evaluate title and abstract retrieval on the SciFact development split. Replay publisher examples separately to check whether citations resolve.",
+          body: "Evaluate retrieval with labeled title and abstract evidence, then review citation resolution and deterministic result-comparison verdicts on selected licensed papers.",
         },
       ],
       solution: [
         "A three-panel workspace for navigating sources, reading PDFs and inspecting evidence.",
-        "Scoped search, citation highlights and saved evidence reports.",
+        "Link table scores to numeric glyphs, row and column context, and caption evidence. Represent missing fields explicitly and return an insufficient-evidence verdict where needed.",
       ],
       result:
-        "BM25 reached 93.6% Recall@10 across 188 SciFact development claims with labeled evidence, searched against 5,183 corpus abstracts. Project records show 204 local regression tests passed, with two intentional OCR skips.",
+        "The earlier SciFact run recorded 93.6% Recall@10 on 188 labeled development claims across 5,183 abstracts. The V2.1 record reports 277 passing local regression tests and two intentional OCR skips. A separate, selector-assisted evaluation covered ten comparison pairs across three licensed papers.",
     },
   },
   {
@@ -119,7 +125,7 @@ export const additionalProjects: Project[] = [
     evidence: [
       {
         label: "Public engineering evidence",
-        href: "https://github.com/KevinKattakayam/RouteWise/blob/f7399f570a85/README.md#engineering-evidence",
+        href: "https://github.com/KevinKattakayam/RouteWise/blob/0f857e1bd0/README.md#engineering-evidence",
       },
     ],
     limitations:
@@ -145,7 +151,7 @@ export const additionalProjects: Project[] = [
         "Documented Next.js and Flutter clients backed by a NestJS journey API.",
         "Regional routing supported by Valhalla. Transit verification is documented separately with OpenTripPlanner.",
         "Compare transfers, walking, and group costs while checking boarding cutoffs and fare coverage.",
-        "Review a replacement itinerary after a disruption and retain applicable ticket commitments.",
+        "The showcase describes ticket-preserving disruption recovery and saved stages that can record traveler-confirmed timing. Optional device checks report straight-line proximity.",
       ],
       result:
         "The public showcase reports 10 passing local road probes across Hyderabad and Coimbatore. Broader route and timetable availability varies by mode and region.",

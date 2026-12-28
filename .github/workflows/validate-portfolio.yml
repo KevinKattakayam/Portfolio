@@ -1,0 +1,29 @@
+name: Validate portfolio
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate static exports
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      - run: python3 scripts/validate-export.py
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /Portfolio
+      - run: python3 scripts/validate-export.py --base-path /Portfolio

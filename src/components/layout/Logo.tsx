@@ -26,7 +26,7 @@ export function Logo() {
           className="stroke-accent group-hover:stroke-ink transition-colors"
         />
       </svg>
-      <span className="text-base font-semibold tracking-tight">{site.shortName}</span>
+      <span className="text-base font-semibold tracking-tight">{site.name}</span>
     </Link>
   );
 }

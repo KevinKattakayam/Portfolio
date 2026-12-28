@@ -1,0 +1,141 @@
+import type { Project } from "./projects";
+
+const owner = "https://github.com/KevinKattakayam";
+
+export const engineeringProjects: Project[] = [
+  {
+    slug: "logicguard",
+    title: "LogicGuard",
+    summary: "A verification workspace for checking what happens to in-flight refunds when business policy changes.",
+    category: "Backend & infra",
+    status: "Prototype",
+    role: "Personal project · verifier, evidence workflow and judge workspace",
+    github: `${owner}/LogicGuard`,
+    live: "https://logicguard-judge-workspace.onrender.com/",
+    demoLabel: "Open synthetic judge workspace",
+    tech: ["Python", "FastAPI", "SQLite", "React", "TypeScript", "Playwright"],
+    art: "stages",
+    size: "wide",
+    cover: "/images/projects/logicguard.webp",
+    coverAlt: "LogicGuard report showing a passing enhanced refund transition and the associated observations",
+    coverCaption: "Repository capture of the local workspace using a synthetic refund scenario.",
+    metrics: [],
+    architecture: {
+      nodes: [
+        { title: "Policy review", detail: "A reviewer selects the rule for in-flight refunds and approves a specific contract revision." },
+        { title: "Transition runner", detail: "An independent reference model and a synthetic SQLite candidate execute bounded traces." },
+        { title: "Assurance gate", detail: "The gate checks scope coverage and replays discrepancies before issuing PASS, HOLD or BLOCK." },
+        { title: "Evidence review", detail: "A run links revision, candidate, scope and observations. Guest exports are unsigned." },
+      ],
+      edges: ["Approved contract", "Expected and observed effects", "Scoped decision"],
+    },
+    evidence: [
+      { label: "Deterministic assurance gate", href: `${owner}/LogicGuard/blob/cb8e0e4ee7/backend/app/assurance/gate.py` },
+      { label: "V12 hosted acceptance and post-merge CI", href: `${owner}/LogicGuard/blob/cb8e0e4ee7/docs/V12_LIVE_ACCEPTANCE.md` },
+    ],
+    limitations: "Verification covers supported synthetic refund contracts. The public guest workspace uses in-memory sessions, built-in candidates and unsigned evidence. The authenticated local worker runs as a host-user subprocess and is intended for owner-controlled use.",
+    caseStudy: {
+      problem: "A refund can be requested under one approval limit and paid after another takes effect. Checking the old and new policies separately misses the history of an approval that spans the change.",
+      process: [
+        { title: "Make the transition explicit", body: "The typed contract records the governing rule and its approval is tied to an exact revision. Editing the policy requires a fresh approval." },
+        { title: "Compare business effects", body: "The runner exercises effects around activation against an independent reference model and a separate candidate. It observes refund state, ledger movements and which policy governed each decision." },
+        { title: "Require enough evidence", body: "A replay-confirmed violation can block the change. Incomplete required observations result in HOLD. A PASS is restricted to the selected contract and verification scope." },
+      ],
+      solution: [
+        "Bind revision, candidate, scope and run identity so evidence from an earlier approval remains inspectable after a policy edit.",
+        "Separate advisory policy simulations from the gate that evaluates actual candidate observations.",
+        "Give reviewers a public synthetic workflow while keeping the authenticated worker and evidence signing on the local side.",
+      ],
+      result: "The V12 acceptance record describes fresh guest PASS, BLOCK and HOLD runs, confirmed replay, revision invalidation, session isolation and mobile recovery from a controlled request failure. These are published project results for the recorded V12 build.",
+    },
+  },
+  {
+    slug: "twiggy-genie",
+    title: "Twiggy Genie",
+    summary: "An MCP commerce assistant that carries a shopper’s constraints from discovery through simulated checkout.",
+    category: "AI systems",
+    status: "Prototype",
+    role: "Personal project · MCP service, commerce rules and workflow recovery",
+    github: `${owner}/Twiggy-Genie`,
+    live: "https://3.110.4.54/",
+    demoLabel: "Open simulation",
+    tech: ["Python", "FastAPI", "MCP", "SQLite", "SSE", "JavaScript"],
+    art: "agents",
+    size: "wide",
+    cover: "/images/projects/twiggy-genie.webp",
+    coverAlt: "Twiggy Genie home screen with simulated restaurant discovery",
+    coverCaption: "Project documentation capture of the simulated ordering interface.",
+    metrics: [],
+    architecture: {
+      nodes: [
+        { title: "Browser or MCP client", detail: "The browser streams chat progress and tool activity. An authenticated MCP client can call typed tools directly." },
+        { title: "Commerce service", detail: "Search and cart changes apply dietary, budget and availability constraints." },
+        { title: "Checkout preview", detail: "An expiring confirmation binds the authenticated owner to the cart snapshot." },
+        { title: "SQLite order store", detail: "Revalidation, confirmation consumption and order persistence share a transaction." },
+      ],
+      edges: ["Typed requests", "Review current cart", "Explicit approval"],
+    },
+    evidence: [
+      { label: "MCP tool and checkout implementation", href: `${owner}/Twiggy-Genie/blob/a8c18d9068/backend/app.py` },
+      { label: "Release readiness and scope", href: `${owner}/Twiggy-Genie/blob/a8c18d9068/docs/FINAL_RELEASE_READINESS.md` },
+      { label: "Evaluation protocol and results", href: `${owner}/Twiggy-Genie/blob/a8c18d9068/evals/README.md` },
+    ],
+    limitations: "The catalog and deliveries are simulated. The documented single-instance SQLite deployment serializes writes. Physical microphone acceptance, broad multilingual accuracy and full external collaborative checkout remain open.",
+    caseStudy: {
+      problem: "A shopping assistant may interpret a request correctly and still place the wrong order if stock, budget, dietary constraints or the cart change before checkout.",
+      process: [
+        { title: "Keep tool calls typed", body: "The same backend powers the browser and Streamable HTTP MCP. The assistant can gather preferences and propose edits, while the service checks tool arguments and the authenticated account’s cart." },
+        { title: "Require approval against current state", body: "Preview issues a single-use, expiring confirmation tied to the owner and the cart snapshot. Placement checks state and current restrictions again. High-value orders require an additional acknowledgement tied to the total." },
+        { title: "Recover an uncertain result", body: "If a client loses the response around an order write, it can look up the confirmation’s outcome. Reusing a consumed confirmation returns the existing order." },
+      ],
+      solution: [
+        "Keep model text advisory and put authorization and state changes in typed server handlers.",
+        "Expose streaming progress independently from persistent cart, confirmation and order state.",
+        "Use durable evidence for reconciliation and make unresolved intent cases visible in evaluation.",
+      ],
+      result: "The project records official MCP-client checks over HTTPS, externally exercised simulated commerce flows and one live Groq ordering journey. Its provisional intent evaluation retains indeterminate outcomes alongside verified ones.",
+    },
+  },
+  {
+    slug: "yatraseal",
+    title: "YatraSeal",
+    summary: "A boarding and disruption-recovery prototype that tracks what an offline gate knows and what the service can substantiate.",
+    category: "Backend & infra",
+    status: "Prototype",
+    role: "Personal project · gate reconciliation and transactional recovery",
+    github: `${owner}/YatraSeal`,
+    tech: ["Node.js", "SQLite", "JavaScript", "Service Worker", "AWS SAM"],
+    art: "scan",
+    size: "wide",
+    metrics: [],
+    architecture: {
+      nodes: [
+        { title: "Ordinary boarding", detail: "The gate records local boarding activity and retains signed events for later synchronization." },
+        { title: "Reconcile evidence", detail: "The service tracks accepted events and unresolved checkpoints before a recovery decision." },
+        { title: "Authorize recovery", detail: "An operator commits capacity in an explicit departure pool. Handoff preserves the authorization identity." },
+        { title: "Online admission", detail: "An enrolled gate presents a one-use challenge. The transaction records consumption and a receipt together." },
+      ],
+      edges: ["Later sync", "Operator decision", "Device proof"],
+    },
+    evidence: [
+      { label: "Offline and online trust boundaries", href: `${owner}/YatraSeal/blob/e849ee88b4/docs/ARCHITECTURE.md` },
+      { label: "Server routing and storage modes", href: `${owner}/YatraSeal/blob/e849ee88b4/server.js` },
+      { label: "Reviewed browser, SQLite and SAM evidence", href: `${owner}/YatraSeal/blob/e849ee88b4/evidence/PUBLIC-EVIDENCE-SUMMARY.md` },
+    ],
+    limitations: "Online recovery requires an available service and server clock. Independently disconnected physical gates can have unseen events. AWS recovery and older offline recovery boarding are disabled. Local SAM exercises a synthetic JSON repository.",
+    caseStudy: {
+      problem: "A missed boarding event and a gate that has yet to synchronize can look identical from the service. Automatically returning either seat to the pool can commit the same capacity twice.",
+      process: [
+        { title: "Preserve uncertainty", body: "Ordinary gates keep local evidence for later sync. Missing history leaves recovery unresolved. The operator workbench can suggest actions while authorization remains explicit." },
+        { title: "Account per departure", body: "SQLite rechecks eligibility and capacity in the authorization transaction. Each departure has its own pool, and operation receipts allow exact retries after a lost response." },
+        { title: "Consume once at admission", body: "An enrolled device must prove possession of its key using a fresh server challenge. Admission, receipt and challenge consumption occur together. A retry returns the stored result." },
+      ],
+      solution: [
+        "Keep ordinary gate recording, recovery authorization, handoff and actual boarding as distinct states.",
+        "Defer action where evidence cannot establish that an existing right is unused.",
+        "Keep restored snapshots quarantined while operators inspect historical state.",
+      ],
+      result: "The reviewed local records exercise separate departure pools, exact retry, competing gate events and deferral after original boarding. The project separates the local SQLite recovery path from the local SAM fixture and live cloud claims.",
+    },
+  },
+];

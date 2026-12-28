@@ -23,7 +23,7 @@ const entries = [
     updated: dates.get(project.github?.split("/").at(-1)?.toLowerCase() ?? ""),
     featured: featured.has(project.slug),
     repository: project.github?.split("/").at(-1),
-    live: undefined,
+    live: project.live,
   })),
   ...archive.map((project) => ({
     ...project,
@@ -108,9 +108,9 @@ export function ProjectExplorer() {
               type="button"
               aria-pressed={view === style}
               onClick={() => setView(style)}
-              className="border-line aria-pressed:bg-surface-2 rounded-lg border px-4 py-2 capitalize"
+              className="border-line aria-pressed:bg-surface-2 min-h-11 rounded-lg border px-4 py-2 capitalize"
             >
-              {style}
+              {style === "list" ? "List" : "Grid"}
             </button>
           ))}
         </div>

@@ -1,4 +1,5 @@
 import type { Category, ProjectStatus } from "./projects";
+import { assertPublicRepository } from "./public-repositories";
 
 export type ArchiveItem = {
   id: string;
@@ -11,7 +12,7 @@ export type ArchiveItem = {
   live?: string;
 };
 
-export const archive: ArchiveItem[] = [
+const collection: ArchiveItem[] = [
   {
     id: "queue",
     title: "Queue Abandonment Analytics",
@@ -201,3 +202,6 @@ export const archive: ArchiveItem[] = [
     href: "https://github.com/KevinKattakayam/OCTANET_JUNE",
   },
 ];
+
+export const archive = collection.filter(({ status }) => status !== "Exercise" && status !== "Variant");
+for (const project of archive) assertPublicRepository(project.href);

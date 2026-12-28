@@ -5,12 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "npx serve@latest out",
     "lint": "eslint .",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
-    "check": "tsc --noEmit && eslint . && next build"
+    "check": "npm run typecheck && npm run lint && npm run build",
+    "github:review": "node scripts/sync-github.mjs"
   },
   "dependencies": {
     "@mdx-js/loader": "^3.1.1",
@@ -43,6 +44,7 @@
     "prettier": "^3.9.9",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4.3.3",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "wrangler": "4.177.0"
   }
 }

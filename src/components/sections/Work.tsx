@@ -1,48 +1,42 @@
+import Image from "next/image";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { ArchitectureFlow } from "@/components/work/ArchitectureFlow";
 import { featuredProjects } from "@/data/projects";
-import { ProjectCard } from "@/components/work/ProjectCard";
+import { asset } from "@/lib/utils";
 
 export function Work() {
   const [lead, ...remaining] = featuredProjects;
-  const secondary = remaining.filter((project) => project.cover);
-  const others = remaining.filter((project) => !project.cover);
 
   return (
-    <section id="work" aria-labelledby="work-title" className="section">
+    <section id="work" aria-labelledby="work-title" className="section selected-work">
       <div className="container-grid">
-        <div data-reveal className="work-header">
-          <h2 id="work-title" className="display text-step-5">
-            Selected work
-          </h2>
-          <div className="text-accent flex flex-wrap gap-x-6 gap-y-2">
-            <Link href="/work/compare/" className="link-underline">
-              Compare projects
-            </Link>
-            <Link href="/work/" className="link-underline">
-              Browse all projects
-            </Link>
+        <header className="editorial-section-heading">
+          <h2 id="work-title" className="display text-step-5">Selected engineering work</h2>
+          <Link href="/work/" className="editorial-link">Project explorer <ArrowUpRight size={16} aria-hidden /></Link>
+        </header>
+        <article className="work-lead">
+          <div className="work-lead-copy">
+            <p className="editorial-label">{lead.category}</p>
+            <h3><Link href={`/work/${lead.slug}/`}>{lead.title}</Link></h3>
+            <p>{lead.summary}</p>
+            <Link className="editorial-link" href={`/work/${lead.slug}/`}>Read the case study <ArrowUpRight size={16} aria-hidden /></Link>
           </div>
-        </div>
-        <ProjectCard project={lead} lead />
-        <ul className="project-pair">
-          {secondary.map((project) => (
-            <li key={project.slug} className="min-w-0">
-              <ProjectCard project={project} />
-            </li>
-          ))}
-        </ul>
-        <ul className="project-index" aria-label="More selected work">
-          {others.map((project) => (
+          {lead.architecture && <ArchitectureFlow architecture={lead.architecture} compact />}
+        </article>
+        <ul className="work-list">
+          {remaining.map((project) => (
             <li key={project.slug}>
-              <Link href={`/work/${project.slug}/`} className="project-index-link">
-                <div>
-                  <p className="project-category">
-                    {project.status === "Showcase" ? "Public showcase" : project.category}
-                  </p>
+              <Link href={`/work/${project.slug}/`} className="work-row">
+                <div className="work-row-title">
+                  <p className="editorial-label">{project.category} <span>·</span> {project.status}</p>
                   <h3>{project.title}</h3>
                 </div>
-                <p className="project-index-summary">{project.summary}</p>
-                <span className="project-case-label">Read case study</span>
+                <p>{project.summary}</p>
+                {project.cover && <div className="work-thumb">
+                  <Image src={asset(project.cover)} alt="" fill sizes="160px" className="object-cover object-top" />
+                </div>}
+                <ArrowUpRight className="work-arrow" size={22} aria-hidden />
               </Link>
             </li>
           ))}

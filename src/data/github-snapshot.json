@@ -1,157 +1,301 @@
 {
-  "syncedAt": "2026-12-04T07:50:00Z",
+  "syncedAt": "2026-12-28",
   "repositories": [
     {
       "name": "amex",
-      "pushedAt": "2026-07-26"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "1982dee2308d2a1fae2f8121e14cbc20239eb065",
+      "pushedAt": "2026-07-26",
+      "archived": false
     },
     {
       "name": "battery_guard",
-      "pushedAt": "2026-07-16"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "688f293b78b8f227a6b22ebd5b114f5d391d0cd2",
+      "pushedAt": "2026-07-16",
+      "archived": false
     },
     {
       "name": "bill_excel",
-      "pushedAt": "2026-11-30"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "36b7af5f9a36b1246ec0589c26400100eea48975",
+      "pushedAt": "2026-11-30",
+      "archived": false
     },
     {
       "name": "co_research_scientist",
-      "pushedAt": "2026-01-24"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "2ed04b2a3756c21c565dcf90d9d06c466b8482f5",
+      "pushedAt": "2026-01-24",
+      "archived": false
     },
     {
       "name": "college_finder",
-      "pushedAt": "2026-04-30"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "7604329f66fe7d809087f6f9971a3c5dd9e58cbb",
+      "pushedAt": "2026-04-30",
+      "archived": false
     },
     {
       "name": "collegefind",
-      "pushedAt": "2026-11-30"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "2d3c6d5d62963b0da9668085a7c3a504dabbb73a",
+      "pushedAt": "2026-12-21",
+      "archived": false
     },
     {
       "name": "copy-paste",
-      "pushedAt": "2026-04-24"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "977ba6e4b2386ac4a696d29681b56cfd04f2913a",
+      "pushedAt": "2026-04-24",
+      "archived": false
     },
     {
       "name": "copy_extension",
-      "pushedAt": "2026-03-11"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "30cb4bd78b4bece2104b3acdfee74a540c3c3d32",
+      "pushedAt": "2026-03-11",
+      "archived": false
     },
     {
       "name": "datadog",
-      "pushedAt": "2026-10-05"
+      "public": true,
+      "defaultBranch": "master",
+      "revision": "8954c720da7a1170fbe2c25dae203274e0f63967",
+      "pushedAt": "2026-12-28",
+      "archived": false
     },
     {
       "name": "devsync",
-      "pushedAt": "2026-11-15"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "bea834835e025b146087d789833fb4164cdd7a08",
+      "pushedAt": "2026-11-15",
+      "archived": false
     },
     {
       "name": "dv_adidas_graph",
-      "pushedAt": "2026-04-24"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "97b6f3d1530e3093325b1cf6af04c84c75594d7c",
+      "pushedAt": "2026-04-24",
+      "archived": false
     },
     {
       "name": "energy",
-      "pushedAt": "2026-04-24"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "9197a4c9b84e5a7c237103f882bfaf20963d942d",
+      "pushedAt": "2026-04-24",
+      "archived": false
     },
     {
       "name": "fact_verifier",
-      "pushedAt": "2026-04-24"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "94189d0edda3fe561cd3748d969e36cb80d8b3f9",
+      "pushedAt": "2026-04-24",
+      "archived": false
     },
     {
       "name": "financereport",
-      "pushedAt": "2026-04-24"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "662db1a3a9e6112632a0740b27073bd418ee9e0f",
+      "pushedAt": "2026-04-24",
+      "archived": false
     },
     {
       "name": "finetunevjpea",
-      "pushedAt": "2026-09-07"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "58bb5560134c3d23c614966873d3c96ad91dd45e",
+      "pushedAt": "2026-09-07",
+      "archived": false
     },
     {
       "name": "fingerprint_enhancement",
-      "pushedAt": "2026-04-24"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "014afafc3906211a36d0501d46b73935e990c322",
+      "pushedAt": "2026-04-24",
+      "archived": false
     },
     {
       "name": "flashgraph",
-      "pushedAt": "2026-08-11"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "a03b837a7003c9aa3851f68d8921cac4e43f1e88",
+      "pushedAt": "2026-08-11",
+      "archived": false
     },
     {
       "name": "ghost_worker",
-      "pushedAt": "2026-04-11"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "d004c8ce2c02442589389de84c09dca08b6ec8d9",
+      "pushedAt": "2026-04-11",
+      "archived": false
     },
     {
-      "name": "Kevinbastin",
-      "pushedAt": "2026-04-24"
-    },
-    {
-      "name": "KevinKattakayam",
-      "pushedAt": "2026-10-02"
+      "name": "LogicGuard",
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "cb8e0e4ee777bb91557dcd7ed2d20b347b91ba10",
+      "pushedAt": "2026-12-16",
+      "archived": false
     },
     {
       "name": "OCTANET_JUNE",
-      "pushedAt": "2024-06-11"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "41d65442878cdc3983045f93b47317d04f5ca977",
+      "pushedAt": "2024-06-11",
+      "archived": false
     },
     {
       "name": "OCTANET_JUNE-TASK2",
-      "pushedAt": "2024-06-23"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "0940f04d0c8dff2e489543c9aa2500e854406ab8",
+      "pushedAt": "2024-06-23",
+      "archived": false
     },
     {
       "name": "online_bank_simulation",
-      "pushedAt": "2026-04-07"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "71259dbe4cf7081cdd95b8eba40d4defa50c8f0b",
+      "pushedAt": "2026-04-07",
+      "archived": false
     },
     {
       "name": "Patent_Doc_Copilot",
-      "pushedAt": "2026-11-30"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "a7b9cd6d4134292e362ab4469776085ccaa4294d",
+      "pushedAt": "2026-11-30",
+      "archived": false
     },
     {
       "name": "patentdoc",
-      "pushedAt": "2025-12-18"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "586e2ced1b92d840f06f906c8780c849889079bc",
+      "pushedAt": "2025-12-18",
+      "archived": false
     },
     {
       "name": "pdf-ocr",
-      "pushedAt": "2026-04-24"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "822ba30659b94fba911ca150ccd02ce772ed2f50",
+      "pushedAt": "2026-04-24",
+      "archived": false
     },
     {
       "name": "pharma_trace",
-      "pushedAt": "2026-10-05"
-    },
-    {
-      "name": "Portfolio",
-      "pushedAt": "2026-10-02"
-    },
-    {
-      "name": "portfolio-1",
-      "pushedAt": "2026-04-24"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "522d482d0ae631b0e0d445c0517e9e2c96eb6454",
+      "pushedAt": "2026-12-08",
+      "archived": false
     },
     {
       "name": "queue",
-      "pushedAt": "2026-11-30"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "db6e83e6afe1126ae35d1978b4e47e0f9ffe46b6",
+      "pushedAt": "2026-11-30",
+      "archived": false
     },
     {
       "name": "razor",
-      "pushedAt": "2026-09-05"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "242089e2fa23f40a04d80ca961563873d55e3dc3",
+      "pushedAt": "2026-12-10",
+      "archived": false
     },
     {
       "name": "Research-Paper-Navigator",
-      "pushedAt": "2026-12-04"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "6612c39024cea025af4567449ef304176612f574",
+      "pushedAt": "2026-12-07",
+      "archived": false
     },
     {
       "name": "research_mentor",
-      "pushedAt": "2026-02-12"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "81b9a5dcf0c28f6c485ded5e2fe3aa46bfdc6401",
+      "pushedAt": "2026-02-12",
+      "archived": false
     },
     {
       "name": "RouteWise",
-      "pushedAt": "2026-12-04"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "0f857e1bd0fcff39596a9a04a24e6911daf91d21",
+      "pushedAt": "2026-12-04",
+      "archived": false
     },
     {
       "name": "schamroth",
-      "pushedAt": "2026-02-14"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "c66b4f7cf7f087095f91047215cc7b89e5312d3f",
+      "pushedAt": "2026-02-14",
+      "archived": false
     },
     {
       "name": "sentiment_analysis",
-      "pushedAt": "2026-04-24"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "12a3b5f9ec067ff8bc844e6a9f591fe42893f847",
+      "pushedAt": "2026-04-24",
+      "archived": false
     },
     {
       "name": "tempdemo",
-      "pushedAt": "2026-05-23"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "7c1f710a36c048957014dbb8816a5f5cac39d35a",
+      "pushedAt": "2026-05-23",
+      "archived": false
     },
     {
       "name": "templatedesign",
-      "pushedAt": "2026-05-27"
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "f42abf1059f3e52cf6847949852629ee363978dd",
+      "pushedAt": "2026-05-27",
+      "archived": false
+    },
+    {
+      "name": "Twiggy-Genie",
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "a8c18d9068370c95339bfc0bd71bd3f0c1e6b1e5",
+      "pushedAt": "2026-12-27",
+      "archived": false
+    },
+    {
+      "name": "YatraSeal",
+      "public": true,
+      "defaultBranch": "main",
+      "revision": "e849ee88b4be7366c88dc164580737b2f150e16e",
+      "pushedAt": "2026-12-20",
+      "archived": false
     }
   ]
 }
