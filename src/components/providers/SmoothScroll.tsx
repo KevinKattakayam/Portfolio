@@ -39,7 +39,8 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
-      if (window.cancelIdleCallback && typeof id === "number") window.cancelIdleCallback(id);
+      if (window.cancelIdleCallback) window.cancelIdleCallback(id);
+      else window.clearTimeout(id);
       lenis?.destroy();
       delete window.__lenis;
     };
@@ -49,7 +50,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   useEffect(() => {
     const hash = window.location.hash.slice(1);
     const el = hash ? document.getElementById(hash) : null;
-    requestAnimationFrame(() => {
+    const frame = requestAnimationFrame(() => {
       if (el) {
         if (window.__lenis) window.__lenis.scrollTo(el, { immediate: true });
         else el.scrollIntoView();
@@ -57,6 +58,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
         window.__lenis.scrollTo(0, { immediate: true });
       }
     });
+    return () => cancelAnimationFrame(frame);
   }, [pathname]);
 
   return <>{children}</>;

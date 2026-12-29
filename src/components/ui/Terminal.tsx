@@ -19,7 +19,7 @@ import { projects, type Project } from "@/data/projects";
 import { archive } from "@/data/project-archive";
 import { nav, resumes, site } from "@/data/site";
 import { skillGroups } from "@/data/skills";
-import { copyText, EVENTS } from "@/lib/events";
+import { copyText, EVENTS, isTypingTarget } from "@/lib/events";
 import { scrollToTarget } from "@/lib/scroll";
 import { asset, cn } from "@/lib/utils";
 import { useThemeSwitch } from "./ThemeToggle";
@@ -91,7 +91,7 @@ function findProject(query: string): Project | undefined {
   );
 }
 
-/** Longest prefix shared by every candidate, for Tab completion. */
+/** Longest prefix shared by every candidate, for Ctrl+Space completion. */
 function commonPrefix(words: string[]) {
   if (!words.length) return "";
   let prefix = words[0];
@@ -161,7 +161,7 @@ function welcome(): ReactNode[] {
       <Accent>help</Accent> to start
       <span className="[@media(pointer:fine)]:hidden"> or tap a command below</span>
       <span className="hidden [@media(pointer:fine)]:inline">
-        , <Accent>Tab</Accent> completes
+        , <Accent>Ctrl+Space</Accent> completes
       </span>
       .
     </span>,
@@ -170,7 +170,7 @@ function welcome(): ReactNode[] {
 
 /**
  * A working shell for the portfolio. Press ` (backtick) anywhere, use the
- * navbar button, or pick "Open terminal" in the command menu. Tab completes
+ * navbar button, or pick "Open terminal" in the command menu. Ctrl+Space completes
  * commands and project names, arrow keys walk the history.
  */
 export function Terminal({ initialOpen = false }: { initialOpen?: boolean }) {
@@ -182,6 +182,7 @@ export function Terminal({ initialOpen = false }: { initialOpen?: boolean }) {
   const [history, setHistory] = useState<string[]>([]);
   const [cursor, setCursor] = useState<number | null>(null);
   const idRef = useRef(0);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -199,8 +200,8 @@ export function Terminal({ initialOpen = false }: { initialOpen?: boolean }) {
       if (e.key === "`" && !e.metaKey && !e.ctrlKey && !e.altKey) {
         const t = e.target as HTMLElement | null;
         const typing =
-          t && t !== inputRef.current && (t.tagName === "INPUT" || t.tagName === "TEXTAREA");
-        if (typing) return;
+          t && t !== inputRef.current && isTypingTarget(t);
+        if (typing || (t?.closest("[role='dialog']") && !dialogRef.current?.contains(t))) return;
         e.preventDefault();
         setOpen((o) => !o);
       }
@@ -221,12 +222,14 @@ export function Terminal({ initialOpen = false }: { initialOpen?: boolean }) {
     const previouslyFocused = document.activeElement as HTMLElement | null;
     // Don't pop the on-screen keyboard on phones; the quick commands are there.
     if (window.matchMedia("(pointer: fine)").matches) {
-      window.setTimeout(() => inputRef.current?.focus(), 50);
+      inputRef.current?.focus({ preventScroll: true });
+    } else {
+      dialogRef.current?.querySelector("button")?.focus({ preventScroll: true });
     }
     return () => {
       window.__lenis?.start();
       document.body.style.overflow = prevOverflow;
-      previouslyFocused?.focus?.();
+      previouslyFocused?.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -693,7 +696,7 @@ export function Terminal({ initialOpen = false }: { initialOpen?: boolean }) {
       e.preventDefault();
       run(value);
       setValue("");
-    } else if (e.key === "Tab") {
+    } else if (e.code === "Space" && e.ctrlKey) {
       e.preventDefault();
       complete();
     } else if (e.key === "ArrowUp") {
@@ -739,12 +742,22 @@ export function Terminal({ initialOpen = false }: { initialOpen?: boolean }) {
             aria-hidden
           />
           <motion.div
+            ref={dialogRef}
             key="terminal"
             role="dialog"
             aria-modal="true"
             aria-label="Terminal"
             onKeyDown={(e) => {
               if (e.key === "Escape") close();
+              if (e.key !== "Tab") return;
+              const controls = e.currentTarget.querySelectorAll<HTMLElement>("button, a[href], input");
+              const first = controls[0];
+              const last = controls[controls.length - 1];
+              const edge = e.shiftKey ? first : last;
+              if (document.activeElement === edge) {
+                e.preventDefault();
+                (e.shiftKey ? last : first)?.focus();
+              }
             }}
             className={cn(
               "glass bg-surface/95 shadow-soft fixed z-[86] flex flex-col overflow-hidden",

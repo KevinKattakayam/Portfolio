@@ -1,27 +1,200 @@
+"use client";
+
+import { motion } from "motion/react";
 import Link from "next/link";
+import { useId, useMemo, useRef, useState } from "react";
+import { timeline } from "@/data/experience";
+import { archive } from "@/data/project-archive";
+import { projects } from "@/data/projects";
+import { skillGroups } from "@/data/skills";
+import { cn } from "@/lib/utils";
+import { SectionHeader } from "./SectionHeader";
 
-const capabilities = [
-  { title: "Backend and systems", description: "Stream ingestion, durable delivery and process recovery across Go, Rust, Kafka and ClickHouse.", project: "Observability pipeline", slug: "observability-pipeline" },
-  { title: "Frontend and product", description: "Collaborative editing, workspace roles and an interface that recovers edits after a restart.", project: "DevSync", slug: "devsync" },
-  { title: "Applied AI and retrieval", description: "Workspace-scoped evidence retrieval with text and table citations that lead back to the PDF.", project: "Research Paper Navigator", slug: "research-paper-navigator" },
-  { title: "Data and infrastructure", description: "Transactional capacity accounting and reconciliation when gate and service state disagree.", project: "YatraSeal", slug: "yatraseal" },
-  { title: "Reliability and security", description: "Revision-bound approvals, bounded verification and replay that can substantiate a policy violation.", project: "LogicGuard", slug: "logicguard" },
-];
+const norm = (s: string) => s.toLowerCase();
 
+function usage(skill: string) {
+  const s = norm(skill);
+  return {
+    projects: projects.filter((p) => p.tech.some((t) => norm(t) === s)),
+    archive: archive.filter((p) => p.tech.some((t) => norm(t) === s)),
+    roles: timeline.filter((t) => t.kind === "work" && t.tech?.some((x) => norm(x) === s)),
+  };
+}
+
+/**
+ * Skills as evidence: pick a skill and see exactly which projects and roles
+ * used it. Tabs follow the WAI-ARIA tabs pattern (arrow keys move between them).
+ */
 export function Skills() {
+  const [groupIndex, setGroupIndex] = useState(0);
+  const group = skillGroups[groupIndex];
+  const [skill, setSkill] = useState<string | null>(null);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const baseId = useId();
+
+  const selected = skill ?? group.skills[0];
+  const used = useMemo(() => usage(selected), [selected]);
+
+  const selectGroup = (i: number) => {
+    setGroupIndex(i);
+    setSkill(null);
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const last = skillGroups.length - 1;
+    let next: number | null = null;
+    if (e.key === "ArrowDown" || e.key === "ArrowRight")
+      next = groupIndex === last ? 0 : groupIndex + 1;
+    if (e.key === "ArrowUp" || e.key === "ArrowLeft")
+      next = groupIndex === 0 ? last : groupIndex - 1;
+    if (e.key === "Home") next = 0;
+    if (e.key === "End") next = last;
+    if (next === null) return;
+    e.preventDefault();
+    selectGroup(next);
+    tabs.current[next]?.focus();
+  };
+
   return (
-    <section id="skills" aria-labelledby="skills-title" className="section container-grid">
-      <header className="editorial-section-heading">
-        <h2 id="skills-title" className="display text-step-5">Engineering capabilities</h2>
-      </header>
-      <dl className="capability-list">
-        {capabilities.map(({ title, description, project, slug }) => (
-          <div key={title}>
-            <dt>{title}</dt>
-            <dd>{description} <Link href={`/work/${slug}/`}>{project}</Link></dd>
+    <section id="skills" aria-labelledby="skills-title" className="section">
+      <div className="container-grid">
+        <SectionHeader
+          id="skills"
+          title="Engineering skills"
+          intro={<p>Choose a skill to see the projects and roles where I actually used it.</p>}
+        />
+
+        <div className="grid-12 gap-y-6">
+          <div
+            role="tablist"
+            aria-label="Skill areas"
+            aria-orientation="vertical"
+            onKeyDown={onKeyDown}
+            className="skill-tabs col-span-4 grid grid-cols-2 gap-2 md:flex md:flex-col"
+          >
+            {skillGroups.map((g, i) => {
+              const active = i === groupIndex;
+              return (
+                <button
+                  key={g.id}
+                  ref={(el) => {
+                    tabs.current[i] = el;
+                  }}
+                  role="tab"
+                  id={`${baseId}-tab-${g.id}`}
+                  aria-selected={active}
+                  aria-controls={`${baseId}-panel`}
+                  tabIndex={active ? 0 : -1}
+                  onClick={() => selectGroup(i)}
+                  className={cn(
+                    "relative isolate min-h-14 rounded-xl px-3 py-3 text-left transition-colors md:w-full md:px-5 md:py-4",
+                    active ? "text-bg" : "text-ink hover:bg-surface-2",
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="skill-tab"
+                      className="bg-ink absolute inset-0 -z-10 rounded-2xl"
+                      transition={{ type: "spring", stiffness: 380, damping: 34 }}
+                    />
+                  )}
+                  <span className="heading text-step-1 block">
+                    {g.label}
+                  </span>
+                  <span
+                    className={cn(
+                      "text-step--1 hidden md:block",
+                      active ? "text-bg/70" : "text-muted",
+                    )}
+                  >
+                    {g.skills.length} skills
+                  </span>
+                </button>
+              );
+            })}
           </div>
-        ))}
-      </dl>
+
+          <div
+            role="tabpanel"
+            id={`${baseId}-panel`}
+            aria-labelledby={`${baseId}-tab-${group.id}`}
+            className="col-span-4 grid gap-4 md:col-span-8 md:grid-cols-2"
+          >
+            <div className="border-line bg-surface rounded-[var(--radius-card)] border p-6 md:col-span-2 md:p-8">
+              <p className="text-step-1 max-w-[48ch]">{group.blurb}</p>
+              <ul className="mt-6 flex flex-wrap gap-2" aria-label={`${group.label} skills`}>
+                {group.skills.map((s) => {
+                  const on = s === selected;
+                  return (
+                    <li key={s}>
+                      <button
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => setSkill(s)}
+                        className={cn(
+                          "min-h-11 rounded-full border px-4 py-2 transition-[background-color,border-color,color,transform] duration-300 hover:-translate-y-0.5",
+                          on
+                            ? "border-accent bg-accent text-accent-ink"
+                            : "border-line hover:border-ink",
+                        )}
+                      >
+                        {s}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            <div aria-live="polite" className="contents">
+              <EvidenceCard title={`${selected} in projects`}>
+                {used.projects.length || used.archive.length ? (
+                  <ul className="space-y-2">
+                    {used.projects.map((p) => (
+                      <li key={p.slug}>
+                        <Link href={`/work/${p.slug}/`} className="link-underline">
+                          {p.title}
+                        </Link>
+                      </li>
+                    ))}
+                    {used.archive.map((project) => (
+                      <li key={project.id}>
+                        <a href={project.href} className="link-underline">
+                          {project.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-muted">Documented through experience or credentials.</p>
+                )}
+              </EvidenceCard>
+              <EvidenceCard title={`${selected} at work`}>
+                {used.roles.length ? (
+                  <ul className="space-y-2">
+                    {used.roles.map((r) => (
+                      <li key={r.org + r.start}>
+                        {r.title}, <span className="text-muted">{r.org}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-muted">See linked project evidence.</p>
+                )}
+              </EvidenceCard>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
+  );
+}
+
+function EvidenceCard({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="border-line rounded-[var(--radius-card)] border p-6">
+      <h3 className="mb-4 font-semibold">{title}</h3>
+      {children}
+    </div>
   );
 }

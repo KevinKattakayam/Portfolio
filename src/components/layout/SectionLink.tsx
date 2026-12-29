@@ -27,6 +27,7 @@ export function SectionLink({
       href={`/#${id}`}
       className={className}
       onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         onNavigate?.();
         if (pathname === "/") {
           e.preventDefault();

@@ -9,9 +9,7 @@ const Palette = dynamic(() => import("./CommandPalette").then((m) => m.CommandPa
 });
 
 /**
- * Keeps the palette (cmdk plus its data) out of the first load. It is
- * downloaded in the background about ten seconds after load, and mounted the first
- * time someone presses Ctrl/Cmd + K or clicks the navbar shortcut.
+ * Loads and mounts the command menu on its first keyboard or pointer invocation.
  */
 export function LazyCommandPalette() {
   const [mounted, setMounted] = useState(false);
@@ -29,11 +27,9 @@ export function LazyCommandPalette() {
         arm();
       }
     };
-    const warm = window.setTimeout(() => void import("./CommandPalette"), 10000);
     window.addEventListener("keydown", onKey);
     window.addEventListener(EVENTS.openPalette, arm);
     return () => {
-      window.clearTimeout(warm);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener(EVENTS.openPalette, arm);
     };
