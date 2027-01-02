@@ -15,7 +15,6 @@ export const timeline: TimelineEntry[] = [
   {
     kind: "work",
     title: "Full Stack AI Developer Intern",
-    duration: "2 months",
     org: "TheAiSignal",
     start: "May 2026",
     end: "Jul 2026",
